@@ -1,39 +1,67 @@
 # wx-component-pro-public
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+微信服务商平台的公开站（面向客户的官网）。纯静态多页站点。
 
-#### 软件架构
-软件架构说明
+Astro 7 · TypeScript · Tailwind CSS 4
 
+## 本地开发
 
-#### 安装教程
+```bash
+nvm use          # Node 24，见 .nvmrc（Astro 7 要求 Node 22.23+）
+npm install
+npm run dev      # http://localhost:4321
+```
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 构建与部署
 
-#### 使用说明
+日常发布走 Jenkins（`Jenkinsfile`，**纯手动、无参数**，进 job 点「Build Now」即可），
+它做的事就是 `npm ci` → `npm run build` → 把 `dist/` rsync 到目标机的静态目录。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+目标机与静态目录**写死在 `Jenkinsfile` 的 `environment` 里**：`root@nginx1` +
+`/web/deploy/wx-component-pro-public`（即 Nginx 的 root）。管理端在同一台机上，目录是
+`/web/deploy/wx-component-pro-admin`，两者互不覆盖。
 
-#### 参与贡献
+**Jenkins 要先新增一个 NodeJS 全局工具 `node-v24.22.3`**（Manage Jenkins → Tools → NodeJS）。
+管理端用的 `node-v20.19.4` 跑不了 Astro 7。
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+也可以在本机直接跑同一个脚本：
 
+```bash
+npm run build    # 只构建，产物在 dist/
 
-#### 特技
+# 构建 + 同步（等价于 Jenkins 那条流水线做的事）
+wxc_public_host=root@nginx1 \
+wxc_public_path=/web/deploy/wx-component-pro-public \
+bash scripts/deploy.sh
+```
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+> **[重要] 同步带 `--delete`**：`wxc_public_path` 下除本站产物外不要放别的东西，会被清掉。
+> 同步分两趟（先只上传、后才删旧），结束时会在目标机上校验 index.html 引用的每个
+> `_astro/` 资源都真的存在。部署后访问 `/version.json` 可确认线上跑的是哪个 commit。
+
+Nginx 关键片段。这是**多页静态站，不是 SPA**：`/about` 对应 `about/index.html`，
+找不到的路径返回 404 页，**不要**像管理端那样回落到 `/index.html`：
+
+```nginx
+root /web/deploy/wx-component-pro-public;   # 与 Jenkinsfile 里的 wxc_public_path 一致
+
+location / {
+    try_files $uri $uri/ =404;
+}
+error_page 404 /404.html;
+
+# HTML 不缓存：它引用的是带 hash 的资源文件名，缓存住旧 HTML 会去要已被 --delete 的旧文件。
+location ~ \.html$ {
+    add_header Cache-Control "no-cache";
+}
+
+# 带 hash 的资源可以永久缓存——内容变了文件名就变了。
+location /_astro/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+```
+
+## 上线前必填
+
+`src/config/site.ts` 里的品牌名、ICP 备案号、联系邮箱。
+留空的字段在页面上整块不渲染；**境内网站页脚须展示 ICP 备案号**，上线前务必填好。
