@@ -37,7 +37,7 @@ check_node() {
   local major
   major="$(node -p 'process.versions.node.split(".")[0]')"
   if [[ "$major" -lt 24 ]]; then
-    die "Node 版本过低：$(node -v)，需要 24+（见 .nvmrc）。Astro 7 要求 Node 22.23+。"
+    die "Node 版本过低：$(node -v)，需要 24+（见 .nvmrc）。Astro 6 要求 Node 22.12+。"
   fi
   log "node $(node -v) / npm $(npm -v)"
 }

@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Development Commands
 
 **Node 24.22.1**（`.nvmrc` 钉死到补丁号，与 Jenkins 全局工具 `node-v24.22.1` 一致）。
-**与管理端的 Node 20 不同**：Astro 7 要求 Node 22.23+。
+**与管理端的 Node 20 不同**：Astro 6 要求 Node 22.12+。
 
 ```bash
 nvm use                 # 读 .nvmrc
@@ -51,6 +51,11 @@ public/           原样拷贝到 dist/ 的静态文件（favicon、robots.txt�
 4. **保持纯静态**：不加 SSR adapter，不在页面里调后端接口。真需要动态能力时先回来讨论拓扑。
 5. **多页站点不是 SPA**：Nginx 对未知路径返回 404 页，不要回落到 `index.html`。
 6. import 用 `@/` 别名（`tsconfig.json` 的 `paths`），不用 `../../..`。
+7. **[重要] 停在 Astro 6，不要升 Astro 7**（2026-12-02）：Astro 7 的编译器换成了 Rust 原生 binding
+   `@astrojs/compiler-rs`，它的 linux-x64 构建用了 AVX2 指令，而 Jenkins 构建机是 Ivy Bridge 的
+   i7-3740QM（只有 AVX、没有 AVX2）——`astro check` 一启动就 SIGILL，流水线报 `exit code 132`。
+   Astro 6 用的是 WASM 版 `@astrojs/compiler`，与 CPU 无关。构建机换了 CPU 再考虑升级。
+   同理 `vite` 在 devDependencies 里钉在 7：`@tailwindcss/vite` 的 peer 否则会解析到 vite 8，与 Astro 6 的类型对不上。
 
 ## 提交
 

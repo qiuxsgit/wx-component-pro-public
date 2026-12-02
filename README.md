@@ -2,12 +2,12 @@
 
 微信服务商平台的公开站（面向客户的官网）。纯静态多页站点。
 
-Astro 7 · TypeScript · Tailwind CSS 4
+Astro 6 · TypeScript · Tailwind CSS 4
 
 ## 本地开发
 
 ```bash
-nvm use          # Node 24，见 .nvmrc（Astro 7 要求 Node 22.23+）
+nvm use          # Node 24，见 .nvmrc（Astro 6 要求 Node 22.12+）
 npm install
 npm run dev      # http://localhost:4321
 ```
@@ -22,7 +22,7 @@ npm run dev      # http://localhost:4321
 `/web/deploy/wx-component-pro-admin`，两者互不覆盖。
 
 Node 用 Jenkins 全局工具 `node-v24.22.1`（Manage Jenkins → Tools → NodeJS，已配好），
-与本仓 `.nvmrc` 一致。管理端用的 `node-v20.19.4` 跑不了 Astro 7。
+与本仓 `.nvmrc` 一致。管理端用的 `node-v20.19.4` 跑不了 Astro 6。
 
 也可以在本机直接跑同一个脚本：
 
