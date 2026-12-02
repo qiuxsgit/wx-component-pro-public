@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development Commands
 
-**Node 24.22.3**（`.nvmrc` 钉死到补丁号，与 Jenkins 全局工具 `node-v24.22.3` 一致）。
+**Node 24.22.1**（`.nvmrc` 钉死到补丁号，与 Jenkins 全局工具 `node-v24.22.1` 一致）。
 **与管理端的 Node 20 不同**：Astro 7 要求 Node 22.23+。
 
 ```bash

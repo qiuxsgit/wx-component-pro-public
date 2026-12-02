@@ -27,11 +27,11 @@ log() { printf '%s %s\n' "[$(date '+%Y-%m-%d %H:%M:%S')]" "$*"; }
 die() { log "ERROR: $*" >&2; exit 1; }
 
 # --- 构建节点自检 -------------------------------------------------------------
-# 走 Jenkins 时 node/npm 由流水线的 tools 块（全局工具 node-v24.22.3）放进 PATH，
+# 走 Jenkins 时 node/npm 由流水线的 tools 块（全局工具 node-v24.22.1）放进 PATH，
 # 这道自检只会在有人绕过流水线、在自己机器上直接跑本脚本时触发。
 # 留着它是因为 Node 太老时，失败会以各种奇怪的语法错误出现在 astro/vite 内部，看不出根因。
 check_node() {
-  command -v node >/dev/null 2>&1 || die "PATH 里没有 node。本地跑请先 nvm use（见 .nvmrc）；走 Jenkins 请检查全局工具 node-v24.22.3 是否配好。"
+  command -v node >/dev/null 2>&1 || die "PATH 里没有 node。本地跑请先 nvm use（见 .nvmrc）；走 Jenkins 请检查全局工具 node-v24.22.1 是否配好。"
   command -v npm  >/dev/null 2>&1 || die "PATH 里没有 npm。"
 
   local major

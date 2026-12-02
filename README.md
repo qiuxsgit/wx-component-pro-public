@@ -21,8 +21,8 @@ npm run dev      # http://localhost:4321
 `/web/deploy/wx-component-pro-public`（即 Nginx 的 root）。管理端在同一台机上，目录是
 `/web/deploy/wx-component-pro-admin`，两者互不覆盖。
 
-**Jenkins 要先新增一个 NodeJS 全局工具 `node-v24.22.3`**（Manage Jenkins → Tools → NodeJS）。
-管理端用的 `node-v20.19.4` 跑不了 Astro 7。
+Node 用 Jenkins 全局工具 `node-v24.22.1`（Manage Jenkins → Tools → NodeJS，已配好），
+与本仓 `.nvmrc` 一致。管理端用的 `node-v20.19.4` 跑不了 Astro 7。
 
 也可以在本机直接跑同一个脚本：
 
