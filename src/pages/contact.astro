@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { SITE, siteAsset } from '@/config/site'
+
+const qqIcon = siteAsset('qq-icon.png')
+const qqHref = `tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=${encodeURIComponent(SITE.qq ?? '')}`
+const mailSubject = encodeURIComponent('微信第三方平台业务咨询')
+---
+
+<BaseLayout title="联系我们">
+  <section class="page-intro"><div class="site-wrap">
+    <h1>联系我们</h1>
+    {(SITE.email || SITE.wechat || SITE.qq) && <p>授权托管、小程序发布或消息接入，欢迎联系我们。</p>}
+  </div></section>
+
+  {(SITE.email || SITE.wechat || SITE.qq) && <div class="site-wrap site-body">
+    <div class="site-grid contact-grid">
+      {SITE.email && <article class="site-card">
+        <span class="site-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+        <h2>发邮件</h2>
+        <p>适合发送项目背景、接入范围或技术问题。</p>
+        <span class="contact-value">{SITE.email}</span>
+        <a class="site-link card-link" href={`mailto:${SITE.email}?subject=${mailSubject}`}>打开邮件应用 <span aria-hidden="true">↗</span></a>
+      </article>}
+      {SITE.wechat && <article class="site-card">
+        <span class="site-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 16a6 6 0 0 1-3 .8 8 8 0 0 1-3-.6L4 18l.6-3A5.6 5.6 0 0 1 2 10.5C2 7 5.4 4 9.7 4c3.1 0 5.7 1.5 6.9 3.7m1 2.3c3 0 5.4 2 5.4 4.7a4.4 4.4 0 0 1-1.8 3.5l.3 2.3-2.5-1.1a6 6 0 0 1-1.4.1c-3 0-5.6-2.1-5.6-4.8s2.6-4.7 5.6-4.7zM7 9h.1m5 0h.1m3 5h.1m4 0h.1"/></svg></span>
+        <h2>加微信</h2>
+        <p>在微信中搜索以下微信号添加好友。</p>
+        <span class="contact-value">{SITE.wechat}</span>
+      </article>}
+      {SITE.qq && <article class="site-card">
+        <span class="site-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.7-.8L4 21l1.3-4.2A8.1 8.1 0 0 1 4 12 8.5 8.5 0 0 1 21 11.5ZM8.5 12h.1m3.9 0h.1m3.9 0h.1"/></svg></span>
+        <h2>加 QQ</h2>
+        <p>打开 QQ 添加好友，也可直接搜索以下号码。</p>
+        <div class="contact-value">
+          <span>{SITE.qq}</span>
+          <a id="qq-open" class="site-link qq-open" href={qqHref} aria-label={`打开 QQ 添加好友 ${SITE.qq}`}>
+            {qqIcon ? <img src={qqIcon} width="21" height="21" alt="" /> : '打开 QQ'}
+          </a>
+        </div>
+      </article>}
+    </div>
+    <p class="contact-note"><strong>首次联系时</strong>，可以附上账号类型、目标上线时间和希望接入的服务。</p>
+  </div>}
+</BaseLayout>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('#qq-open')
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
+  if (link && mobile) {
+    const uin = new URL(link.href).searchParams.get('uin') ?? ''
+    link.href = `mqqapi://card/show_pslcard?src_type=internal&version=1&uin=${encodeURIComponent(uin)}&card_type=person&source=qrcode`
+  }
+</script>

@@ -1,18 +1,20 @@
-/**
- * 全站共用的品牌与备案信息。页面里不要再手写这些值，改这里一处即可。
- *
- * [重要] 留空的字段在页面上**整块不渲染**，不放占位文案：
- * 上线前必须填好 `icp`（境内网站页脚须展示 ICP 备案号并链到工信部备案系统）。
- */
+declare const process: { env: Record<string, string | undefined> }
+
+const env = process.env
+const assets = new Set<string>(JSON.parse(env.SITE_AVAILABLE_ASSETS ?? '[]'))
+export const hasCases = [...assets].some(name => /^(case-a|other-service)-/.test(name))
+
 export const SITE = {
-  /** 品牌名，出现在页头、页脚与 <title> 里。 */
-  name: '微信服务商平台',
-  /** 一句话介绍，用作首页副标题与 meta description。 */
-  description: '为公众号与小程序提供授权托管、代开发与消息推送的微信开放平台第三方平台服务。',
-  /** ICP 备案号，如「京ICP备00000000号-1」。 */
-  icp: '',
-  /** 公安联网备案号（如有），如「京公网安备00000000000000号」。 */
-  police: '',
-  /** 联系邮箱。留空则不渲染「联系我们」区块。 */
-  email: '',
+  name: env.SITE_NAME?.trim() || '微信第三方平台',
+  operator: env.SITE_OPERATOR?.trim(),
+  description: '为公众号与小程序提供授权托管、代码发布和消息转发的微信第三方平台。',
+  icp: env.SITE_ICP?.trim(),
+  police: env.SITE_POLICE?.trim(),
+  email: env.SITE_EMAIL?.trim(),
+  wechat: env.SITE_WECHAT?.trim(),
+  qq: env.SITE_QQ?.trim(),
 } as const
+
+export function siteAsset(filename: string) {
+  return assets.has(filename) ? `/site-assets/${filename}` : undefined
+}

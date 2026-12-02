@@ -18,7 +18,7 @@ npm install
 npm run dev             # http://localhost:4321
 npm run typecheck       # astro check
 npm run lint            # eslint .
-npm run build           # astro check && astro build → dist/
+npm run build           # 注入构建资料、Astro 检查与静态构建 → dist/
 ```
 
 **Quality gate**：`typecheck`（0 errors / 0 warnings / 0 hints）+ `lint`（零 error）+ `build` 三项通过，方可提交/标记完成。
@@ -32,10 +32,10 @@ npm run build           # astro check && astro build → dist/
 
 ```
 src/
-├── pages/        路由即文件：index.astro（首页）· 404.astro
+├── pages/        路由即文件：首页、产品服务、关于、联系和 404
 ├── layouts/      BaseLayout（<head>、页头、页脚）
-├── components/   Header · Footer
-├── config/       site.ts —— 品牌名、备案号、联系方式，全站只在这里定义
+├── components/   页头、页脚、管理台示意图、客户案例
+├── config/       site.ts 读取构建资料，site-assets.json 列出可发布素材
 └── styles/       global.css —— Tailwind 入口 + @theme 颜色变量
 public/           原样拷贝到 dist/ 的静态文件（favicon、robots.txt）
 ```
@@ -44,7 +44,7 @@ public/           原样拷贝到 dist/ 的静态文件（favicon、robots.txt�
 
 1. **只写服务端已经实现的能力**。公开站上的每一条都是对客户的承诺，能力以父工作区
    `docs/capability-inventory.md` 为准；不放「即将上线」「敬请期待」之类的占位。
-2. **品牌与备案信息只从 `src/config/site.ts` 取**，页面里不要手写。留空的字段**整块不渲染**，不放占位文案。
+2. **品牌与备案信息只从 `src/config/site.ts` 取**，由本地 `.env.local` 或发布环境提供实际值。留空的字段**整块不渲染**，不放占位文案。
    **ICP 备案号上线前必填**（境内网站页脚须展示并链到 `https://beian.miit.gov.cn/`）。
 3. **颜色只走 `styles/global.css` 的 `@theme` 变量**（`bg-surface` / `text-muted` / `bg-accent` …）。
    禁止写死 `#rrggbb`，禁止 Tailwind 自带调色板（`bg-slate-*` 之类）。

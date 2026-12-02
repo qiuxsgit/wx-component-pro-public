@@ -1,0 +1,48 @@
+---
+import { hasCases, siteAsset } from '@/config/site'
+
+const cases = [
+  {
+    title: '案例A',
+    summary: '图片处理小程序，提供写真模板和创意图片处理工具。',
+    shots: [
+      { file: 'case-a-home.jpg', label: '首页', alt: '创意玩法、写真与热门模板' },
+      { file: 'case-a-template.jpg', label: '模板详情', alt: '颜料涂鸦分身模板的样片、积分和照片要求' },
+      { file: 'case-a-profile.jpg', label: '我的', alt: '登录、积分入口和设置' },
+    ],
+  },
+  {
+    title: '案例B',
+    summary: '集购物省钱、对话记账与收支统计于一体的小程序。',
+    shots: [
+      { file: 'other-service-details.jpg', label: '明细', alt: '月度收支和逐日账单示例' },
+      { file: 'other-service-profile.jpg', label: '我的', alt: '收支卡片、账本管理和订单入口' },
+      { file: 'other-service-statistics.jpg', label: '统计', alt: '月度收支、预算和分类占比示例' },
+      { file: 'other-service-chat.jpg', label: '记账', alt: '一句话记账提示与对话输入栏' },
+    ],
+  },
+].map(entry => ({
+  ...entry,
+  shots: entry.shots.flatMap(shot => {
+    const url = siteAsset(shot.file)
+    return url ? [{ ...shot, url }] : []
+  }),
+})).filter(entry => entry.shots.length)
+---
+
+{hasCases && <section id="cases" class="case-section site-section" aria-labelledby="cases-heading">
+  <div class="site-wrap">
+    <div class="section-title"><h2 id="cases-heading">客户案例</h2></div>
+    <div class="case-list">
+      {cases.map(({ title, summary, shots }) => <article class="case-card">
+        <div class="case-copy"><h3>{title}</h3><p>{summary}</p></div>
+        <div class="case-gallery">
+          {shots.map(({ url, label, alt }) => <a href={url} target="_blank" rel="noopener" aria-label={`查看${title}${label}原图`}>
+            <img src={url} alt={alt} width="591" height="1280" loading="lazy" />
+            <span>{label}</span>
+          </a>)}
+        </div>
+      </article>)}
+    </div>
+  </div>
+</section>}

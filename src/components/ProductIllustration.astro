@@ -1,0 +1,31 @@
+---
+import { siteAsset } from '@/config/site'
+
+const mark = siteAsset('brand-mark.png')
+---
+
+<figure class="product-art" aria-label="管理台界面示意，包括授权账号、发布记录和回调事件">
+  <div class="product-console" aria-hidden="true">
+    <div class="console-bar">
+      <span class="console-dots"><i></i><i></i><i></i></span>
+      {mark && <img src={mark} alt="" width="19" height="19" />}
+      <b>平台管理台</b>
+    </div>
+    <div class="console-body">
+      <div class="console-side"><b>账号总览</b><span>账号授权</span><span>小程序发布</span><span>事件流水</span></div>
+      <div class="console-main">
+        <strong>账号总览</strong>
+        <p>公众号与小程序 · 界面示意</p>
+        <div class="console-stats">
+          <div>授权账号<b>12</b></div><div>发布记录<b>06</b></div><div>今日回调<b>128</b></div>
+        </div>
+        <div class="console-activity">
+          <b>近期动态</b>
+          <div><span>小程序体验版</span><span>上传成功</span></div>
+          <div><span>公众号消息</span><span>已转发</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="console-status" aria-hidden="true">授权状态正常</span>
+</figure>

@@ -1,20 +1,27 @@
 ---
-import { SITE } from '@/config/site'
+import { SITE, hasCases, siteAsset } from '@/config/site'
 
 const year = new Date().getFullYear()
+const mark = siteAsset('brand-mark.png')
 ---
 
-<footer class="border-t border-border bg-surface">
-  <div class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-sm text-faint sm:flex-row sm:justify-between">
-    <p>© {year} {SITE.name}</p>
-    <div class="flex flex-col gap-1 sm:flex-row sm:gap-4">
-      {
-        SITE.icp && (
-          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="hover:text-muted">
-            {SITE.icp}
-          </a>
-        )
-      }
+<footer class="site-footer">
+  <div class="site-wrap">
+    <div class="footer-row footer-top">
+      <a href="/" class="site-brand">
+        {mark && <img src={mark} alt="" width="25" height="25" />}
+        {SITE.name}
+      </a>
+      <nav class="footer-nav" aria-label="页脚导航">
+        <a href="/services/">产品服务</a>
+        {hasCases && <a href="/#cases">客户案例</a>}
+        <a href="/about/">关于我们</a>
+        <a href="/contact/">联系我们</a>
+      </nav>
+    </div>
+    <div class="footer-row footer-bottom">
+      <p>© {year} {SITE.operator || SITE.name}</p>
+      {SITE.icp && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{SITE.icp}</a>}
       {SITE.police && <span>{SITE.police}</span>}
     </div>
   </div>

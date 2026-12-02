@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { SITE, siteAsset } from '@/config/site'
+
+const mark = siteAsset('brand-mark.png')
+---
+
+<BaseLayout title="关于我们">
+  <section class="page-intro"><div class="site-wrap">
+    <h1>关于我们</h1>
+    <p>{SITE.name}协助公众号和小程序运营者及开发团队完成账号授权、版本发布与事件接入。</p>
+  </div></section>
+
+  <div class="site-wrap site-body about-grid">
+    <section class="site-card identity">
+      <h2>平台与运营主体</h2>
+      <dl>
+        <div><dt>第三方平台</dt><dd>{SITE.name}</dd></div>
+        {SITE.operator && <div><dt>运营主体</dt><dd>{SITE.operator}</dd></div>}
+        <div><dt>服务对象</dt><dd>公众号、小程序运营者及开发团队</dd></div>
+        <div><dt>业务联系</dt><dd><a class="site-link" href="/contact/">查看联系方式 <span aria-hidden="true">›</span></a></dd></div>
+      </dl>
+    </section>
+    {mark && <div class="about-art"><img src={mark} width="124" height="124" alt={`${SITE.name}标志`} /></div>}
+  </div>
+</BaseLayout>

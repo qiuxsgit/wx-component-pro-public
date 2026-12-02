@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { services } from '@/config/services'
+
+const steps = [
+  { title: '确认需求', description: '沟通账号类型与要接入的服务。' },
+  { title: '账号授权', description: '管理员通过微信确认所需权限。' },
+  { title: '联调验证', description: '验证令牌、消息接收或代码发布。' },
+]
+---
+
+<BaseLayout title="产品服务">
+  <section class="page-intro"><div class="site-wrap">
+    <h1>产品服务</h1>
+    <p>为公众号及小程序运营者和开发团队提供授权、发布与消息接入服务。</p>
+  </div></section>
+
+  <div class="site-wrap service-details">
+    {services.map(service => (
+      <article class="service-detail" id={service.id}>
+        <div><h2>{service.title}</h2><p>{service.summary}</p></div>
+        <ul>{service.details.map(detail => <li>{detail}</li>)}</ul>
+      </article>
+    ))}
+  </div>
+
+  <section class="site-process"><div class="site-wrap">
+    <h2>如何接入</h2>
+    <ol class="site-grid">
+      {steps.map(step => <li><h3>{step.title}</h3><p>{step.description}</p></li>)}
+    </ol>
+  </div></section>
+
+  <section class="site-cta"><div class="site-wrap">
+    <h2>聊聊你的接入需求</h2>
+    <a class="site-button" href="/contact/">联系我们</a>
+  </div></section>
+</BaseLayout>

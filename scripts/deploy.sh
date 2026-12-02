@@ -58,7 +58,7 @@ build() {
 
   log "--- build ---"
   # build 脚本里带了 astro check，类型不过这一步就失败。
-  npm run build
+  SITE_REQUIRE_CONFIG=1 npm run build
 
   [[ -f "$DIST_DIR/index.html" ]] || die "构建没有产出 $DIST_DIR/index.html"
   log "built $(find "$DIST_DIR" -type f | wc -l | xargs) files into dist/"
