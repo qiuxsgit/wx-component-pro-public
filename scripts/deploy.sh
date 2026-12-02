@@ -172,5 +172,5 @@ build
 write_version
 deploy_all
 
-log "完成。Nginx 的 root 需指向 $wxc_public_path，未知路径交给 /404.html（不是 SPA，不要回落到 index.html）。"
+log "完成。Nginx 的 root 需指向 ${wxc_public_path}，未知路径交给 /404.html（不是 SPA，不要回落到 index.html）。"
 log "线上版本可用 /version.json 确认。"
