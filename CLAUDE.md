@@ -34,7 +34,7 @@ npm run build           # 注入构建资料、Astro 检查与静态构建 → d
 src/
 ├── pages/        路由即文件：首页、产品服务、关于、联系和 404
 ├── layouts/      BaseLayout（<head>、页头、页脚）
-├── components/   页头、页脚、管理台示意图、客户案例
+├── components/   页头、页脚、管理台示意图
 ├── config/       site.ts 读取构建资料，site-assets.json 列出可发布素材
 └── styles/       global.css —— Tailwind 入口 + @theme 颜色变量
 public/           原样拷贝到 dist/ 的静态文件（favicon、robots.txt）

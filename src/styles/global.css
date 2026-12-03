@@ -151,29 +151,6 @@ html {
 .qq-open:hover { background: var(--color-blue-soft); }
 .contact-note { margin-top: 22px; color: var(--color-muted); font-size: 13px; }
 
-.case-section { scroll-margin-top: 61px; background: var(--color-surface); }
-.case-list { display: grid; gap: 16px; }
-.case-card { overflow: hidden; border-radius: 23px; background: var(--color-bg); }
-.case-copy { align-self: center; padding: 23px 26px; }
-.case-copy h3 { font-size: 29px; }
-.case-copy p { margin-top: 7px; color: var(--color-muted); font-size: 14px; }
-.case-gallery {
-  display: flex;
-  align-items: start;
-  gap: 16px;
-  min-width: 0;
-  overflow-x: auto;
-  padding: 18px 24px 15px;
-  background: radial-gradient(ellipse at 52% 25%, var(--color-bg), transparent 70%), var(--color-rose);
-}
-.case-card:nth-child(2) .case-gallery {
-  background: radial-gradient(ellipse at 52% 25%, var(--color-bg), transparent 70%), var(--color-warm);
-}
-.case-gallery a { display: block; flex: 0 0 112px; border-radius: 10px; color: var(--color-fg); font-size: 12px; font-weight: 650; text-align: center; }
-.case-gallery a:hover { text-decoration: underline; }
-.case-gallery img { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 14px color-mix(in srgb, var(--color-fg) 18%, transparent); }
-.case-gallery span { display: block; margin-top: 7px; }
-
 .site-footer { padding-block: 29px 24px; background: var(--color-surface); color: var(--color-muted); font-size: 12px; }
 .footer-row, .footer-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; }
 .footer-row { justify-content: space-between; }
@@ -186,10 +163,6 @@ html {
   .site-wrap { width: calc(100% - 56px); }
   .hero-inner { min-height: 480px; gap: 20px; }
   .site-nav { gap: 20px; }
-}
-
-@media (min-width: 850px) {
-  .case-card { display: grid; grid-template-columns: 272px minmax(0, 1fr); }
 }
 
 @media (max-width: 680px) {
@@ -226,13 +199,5 @@ html {
   .about-art { grid-row: 1; min-height: 160px; }
   .about-art img { width: 90px; height: 90px; }
   .contact-grid .site-card { min-height: 0; }
-  .case-section { scroll-margin-top: 87px; }
-  .case-list { gap: 13px; }
-  .case-card { border-radius: 17px; }
-  .case-copy { padding: 15px 16px; }
-  .case-copy h3 { font-size: 24px; }
-  .case-gallery { gap: 7px; padding: 12px 12px 10px; }
-  .case-gallery a { flex-basis: 72px; font-size: 11px; }
-  .case-gallery img { border-radius: 7px; }
   .footer-row { flex-direction: column; align-items: start; }
 }

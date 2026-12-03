@@ -1,12 +1,11 @@
 ---
-import { SITE, hasCases, siteAsset } from '@/config/site'
+import { SITE, siteAsset } from '@/config/site'
 
 const mark = siteAsset('brand-mark.png')
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
 const links = [
   { href: '/', label: '首页' },
   { href: '/services/', label: '产品服务' },
-  ...(hasCases ? [{ href: '/#cases', label: '客户案例' }] : []),
   { href: '/about/', label: '关于我们' },
   { href: '/contact/', label: '联系我们' },
 ]

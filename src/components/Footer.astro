@@ -1,5 +1,5 @@
 ---
-import { SITE, hasCases, siteAsset } from '@/config/site'
+import { SITE, siteAsset } from '@/config/site'
 
 const year = new Date().getFullYear()
 const mark = siteAsset('brand-mark.png')
@@ -14,7 +14,6 @@ const mark = siteAsset('brand-mark.png')
       </a>
       <nav class="footer-nav" aria-label="页脚导航">
         <a href="/services/">产品服务</a>
-        {hasCases && <a href="/#cases">客户案例</a>}
         <a href="/about/">关于我们</a>
         <a href="/contact/">联系我们</a>
       </nav>

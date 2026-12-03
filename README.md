@@ -60,7 +60,7 @@ location /_astro/ {
 
 ## 站点资料
 
-通过构建环境或本地 `.env.local` 填写 [`.env.example`](.env.example) 中的变量。已有进程环境优先。品牌原标、图标和案例截图放在 `SITE_ASSET_DIR` 指定的目录，默认使用 `.site-assets/`，也可使用仓库外的目录。`public/` 用于随源码发布的公开静态文件。构建按 [素材清单](src/config/site-assets.json) 复制已有文件。
+通过构建环境或本地 `.env.local` 填写 [`.env.example`](.env.example) 中的变量。已有进程环境优先。品牌原标和图标放在 `SITE_ASSET_DIR` 指定的目录，默认使用 `.site-assets/`，也可使用仓库外的目录。`public/` 用于随源码发布的公开静态文件。构建按 [素材清单](src/config/site-assets.json) 复制已有文件。
 
 `npm run dev` 用于开发页面结构，配置素材的完整效果通过以下命令预览。
 

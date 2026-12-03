@@ -2,7 +2,6 @@ declare const process: { env: Record<string, string | undefined> }
 
 const env = process.env
 const assets = new Set<string>(JSON.parse(env.SITE_AVAILABLE_ASSETS ?? '[]'))
-export const hasCases = [...assets].some(name => /^(case-a|other-service)-/.test(name))
 
 export const SITE = {
   name: env.SITE_NAME?.trim() || '微信第三方平台',
