@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Development Commands
 
-**Node 24.22.1**（`.nvmrc` 钉死到补丁号，与 Jenkins 全局工具 `node-v24.22.1` 一致）。
+**Node 24.22.1**（`.nvmrc` 钉死到补丁号，与 CI 的 Node 版本一致）。
 **与管理端的 Node 20 不同**：Astro 6 要求 Node 22.12+。
 
 ```bash
@@ -24,8 +24,8 @@ npm run build           # 注入构建资料、Astro 检查与静态构建 → d
 **Quality gate**：`typecheck`（0 errors / 0 warnings / 0 hints）+ `lint`（零 error）+ `build` 三项通过，方可提交/标记完成。
 本仓当前没有需要单测的纯逻辑，所以没有 `test` 脚本；出现了（如表单校验）再按管理端的写法加 Vitest。
 
-**部署**：`Jenkinsfile`（纯手动、无参数）→ `scripts/deploy.sh`，产物 rsync 到
-`root@nginx1:/web/deploy/wx-component-pro-public`（写死在 `Jenkinsfile` 的 `environment`）。
+**部署**：任意 CI 调用 `scripts/deploy.sh`，用 `wxc_public_host` / `wxc_public_path` 指定目标机与静态目录
+（示例值 `root@nginx1` / `/web/deploy/wx-component-pro-public`）。
 **同步带 `--delete`**，那个目录下不要放别的东西。Nginx 片段见 `README.md`。
 
 ## Architecture
@@ -52,7 +52,7 @@ public/           原样拷贝到 dist/ 的静态文件（favicon、robots.txt�
 5. **多页站点不是 SPA**：Nginx 对未知路径返回 404 页，不要回落到 `index.html`。
 6. import 用 `@/` 别名（`tsconfig.json` 的 `paths`），不用 `../../..`。
 7. **[重要] 停在 Astro 6，不要升 Astro 7**（2026-12-02）：Astro 7 的编译器换成了 Rust 原生 binding
-   `@astrojs/compiler-rs`，它的 linux-x64 构建用了 AVX2 指令，而 Jenkins 构建机是 Ivy Bridge 的
+   `@astrojs/compiler-rs`，它的 linux-x64 构建用了 AVX2 指令，而 CI 构建机是 Ivy Bridge 的
    i7-3740QM（只有 AVX、没有 AVX2）——`astro check` 一启动就 SIGILL，流水线报 `exit code 132`。
    Astro 6 用的是 WASM 版 `@astrojs/compiler`，与 CPU 无关。构建机换了 CPU 再考虑升级。
    同理 `vite` 在 devDependencies 里钉在 7：`@tailwindcss/vite` 的 peer 否则会解析到 vite 8，与 Astro 6 的类型对不上。

@@ -14,22 +14,19 @@ npm run dev      # http://localhost:4321
 
 ## 构建与部署
 
-日常发布走 Jenkins（`Jenkinsfile`，**纯手动、无参数**，进 job 点「Build Now」即可），
-它做的事就是 `npm ci` → `npm run build` → 把 `dist/` rsync 到目标机的静态目录。
+任意 CI 调用 `scripts/deploy.sh`，用 `wxc_public_host` / `wxc_public_path` 指定目标机与静态目录
+（示例值 `root@nginx1` / `/web/deploy/wx-component-pro-public`，即 Nginx 的 root）。
+脚本做的事就是 `npm ci` → `npm run build` → 把 `dist/` rsync 到目标机的静态目录。
+管理端若在同一台机上，用另一个目录（如 `/web/deploy/wx-component-pro-admin`），两者互不覆盖。
 
-目标机与静态目录**写死在 `Jenkinsfile` 的 `environment` 里**：`root@nginx1` +
-`/web/deploy/wx-component-pro-public`（即 Nginx 的 root）。管理端在同一台机上，目录是
-`/web/deploy/wx-component-pro-admin`，两者互不覆盖。
-
-Node 用 Jenkins 全局工具 `node-v24.22.1`（Manage Jenkins → Tools → NodeJS，已配好），
-与本仓 `.nvmrc` 一致。管理端用的 `node-v20.19.4` 跑不了 Astro 6。
+Node 版本固定在 `.nvmrc`（当前 24.22.1）；Astro 6 要求 Node 22.12+。
 
 也可以在本机直接跑同一个脚本：
 
 ```bash
 npm run build    # 只构建，产物在 dist/
 
-# 构建 + 同步（等价于 Jenkins 那条流水线做的事）
+# 构建 + 同步
 wxc_public_host=root@nginx1 \
 wxc_public_path=/web/deploy/wx-component-pro-public \
 bash scripts/deploy.sh
@@ -43,7 +40,7 @@ Nginx 关键片段。这是**多页静态站，不是 SPA**：`/about` 对应 `a
 找不到的路径返回 404 页，**不要**像管理端那样回落到 `/index.html`：
 
 ```nginx
-root /web/deploy/wx-component-pro-public;   # 与 Jenkinsfile 里的 wxc_public_path 一致
+root /web/deploy/wx-component-pro-public;   # 与 CI 里的 wxc_public_path 一致
 
 location / {
     try_files $uri $uri/ =404;
@@ -74,4 +71,4 @@ npm run preview
 
 通用构建按可用资料渲染。部署脚本要求工作室名称、运营主体、三个联系方式、ICP 备案号和全部清单素材。发布流程应在同步前提供这些输入。备案号应与正式访问的域名匹配，页脚链接指向工信部备案查询。
 
-Jenkins 从 `wx-component-pro-public-build-input` 文件凭据读取 gzip 压缩包。包内的 `site.env` 提供站点变量，`assets/` 放置素材清单中的文件。更新站点资料时替换这份凭据并重新构建。
+CI 从构建输入凭据读取 gzip 压缩包。包内的 `site.env` 提供站点变量，`assets/` 放置素材清单中的文件。更新站点资料时替换这份凭据并重新构建。
