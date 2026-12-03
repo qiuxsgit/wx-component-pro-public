@@ -48,7 +48,7 @@ npm run preview
 
 | 文件 | 用途 | 缺失时 |
 |------|------|--------|
-| `brand-mark.png` | 页头与页脚的品牌标 | 不显示图标 |
+| `brand-mark.png` | 页头与页脚的品牌标 | 页头使用 `public/favicon.svg`，页脚只显示站名 |
 | `favicon.png` | 浏览器标签图标 | 用 `public/favicon.svg` |
 | `apple-touch-icon.png` | iOS 主屏图标 | 不输出 |
 | `qq-icon.png` | 联系页 QQ 卡片的按钮图标 | 按钮显示文字「打开 QQ」 |
