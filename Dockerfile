@@ -5,6 +5,14 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+ARG SITE_NAME
+ARG SITE_OPERATOR
+ARG SITE_ICP
+ARG SITE_POLICE
+ARG SITE_EMAIL
+ARG SITE_WECHAT
+ARG SITE_QQ
+ARG SITE_REQUIRE_CONFIG
 RUN npm run build
 
 FROM nginx:1.27-alpine

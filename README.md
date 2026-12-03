@@ -40,7 +40,7 @@ npm run preview
 | `SITE_QQ` | 联系页，QQ 卡片 | 不渲染 |
 | `SITE_ASSET_DIR` | 品牌素材所在目录 | 用 `.site-assets/` |
 
-三个联系方式都为空时，联系页只剩标题，不显示引导语和卡片。`SITE_POLICE` 目前不在 `.env.example` 里，需要时手动加。
+三个联系方式都为空时，联系页只剩标题，不显示引导语和卡片。
 
 **境内网站必须在页脚展示 ICP 备案号**，上线前一定要填 `SITE_ICP`，备案号要与正式访问的域名匹配。
 
@@ -94,13 +94,18 @@ bash scripts/deploy.sh
 **3. Docker**
 
 ```bash
-docker build -t wx-component-pro-public .
+docker build -t wx-component-pro-public \
+  --build-arg SITE_NAME=花翠微信服务商 \
+  --build-arg SITE_OPERATOR=花翠网络科技有限公司 \
+  --build-arg SITE_ICP=京ICP备00000000号-1 \
+  --build-arg SITE_REQUIRE_CONFIG=1 \
+  .
 docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```
 
 镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。
 
-注意镜像构建读不到 `.env.local`（`.dockerignore` 排除了 `.env*`），Dockerfile 也没有传入 `SITE_*` 变量，所以站点资料全部取默认值：名称显示为「微信第三方平台」，没有备案号和联系方式。`.site-assets/` 目录存在的话会进入构建上下文并被使用。这个镜像适合本地体验；正式上线的站点必须展示 ICP 备案号，请用前两种方式构建。工作区根目录的 `docker-compose.yml` 用的就是这个镜像。
+构建阶段支持 `SITE_NAME`、`SITE_OPERATOR`、`SITE_ICP`、`SITE_POLICE`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_REQUIRE_CONFIG` 对应的 `--build-arg`，`.env.local` 不会进入构建上下文（`.dockerignore` 排除了 `.env*`），只能靠 `--build-arg` 传。这些值在构建时就写进静态 HTML，改了要重新 `docker build`，不是运行时环境变量。品牌素材（`brand-mark.png` 等）要提前放进 `.site-assets/`，它没被 `.dockerignore` 排除，存在的话会随构建上下文一起带入镜像。不传任何 `--build-arg` 时站点资料取默认值：名称显示为「微信第三方平台」，没有备案号和联系方式，仅适合本地体验；正式上线的站点必须展示 ICP 备案号。工作区根目录的 `docker-compose.yml` 用的就是这个镜像。
 
 ## Nginx
 

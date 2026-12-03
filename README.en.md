@@ -40,7 +40,7 @@ Brand name, operator, contact details and registration numbers come from environ
 | `SITE_QQ` | contact page, QQ card | not rendered |
 | `SITE_ASSET_DIR` | directory with brand assets | `.site-assets/` |
 
-When all three contact fields are empty, the contact page shows only its title, without the intro text or cards. `SITE_POLICE` is not in `.env.example` yet; add it by hand if you need it.
+When all three contact fields are empty, the contact page shows only its title, without the intro text or cards.
 
 **Websites in mainland China must show their ICP registration number in the footer.** Fill in `SITE_ICP` before going live; the number must match the domain the site is served on.
 
@@ -94,13 +94,18 @@ This route is stricter than route 1: if any of `SITE_NAME`, `SITE_OPERATOR`, `SI
 **3. Docker**
 
 ```bash
-docker build -t wx-component-pro-public .
+docker build -t wx-component-pro-public \
+  --build-arg SITE_NAME="Your Site Name" \
+  --build-arg SITE_OPERATOR="Your Company Ltd." \
+  --build-arg SITE_ICP="京ICP备00000000号-1" \
+  --build-arg SITE_REQUIRE_CONFIG=1 \
+  .
 docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```
 
 The image serves `dist/` with Nginx on port 80 and returns the 404 page for unknown paths. The config is `docker/nginx.conf`.
 
-Note that the image build cannot see `.env.local` (`.dockerignore` excludes `.env*`) and the Dockerfile passes no `SITE_*` variables, so all site information takes its defaults: the name shows as "微信第三方平台", with no registration number and no contact details. If a `.site-assets/` directory exists, it is part of the build context and is used. The image is fine for trying things out locally. A live site must show its ICP registration number, so build it with one of the first two routes. The workspace `docker-compose.yml` uses this image.
+The build stage accepts `--build-arg` for `SITE_NAME`, `SITE_OPERATOR`, `SITE_ICP`, `SITE_POLICE`, `SITE_EMAIL`, `SITE_WECHAT`, `SITE_QQ` and `SITE_REQUIRE_CONFIG`. `.env.local` never enters the build context (`.dockerignore` excludes `.env*`), so these values can only be passed via `--build-arg`. They are baked into the static HTML at build time; changing them means rebuilding the image, not setting a runtime environment variable. Put brand assets (`brand-mark.png`, etc.) in `.site-assets/` before building — it is not excluded by `.dockerignore`, so it is included in the build context if present. With no `--build-arg` at all, site information takes its defaults: the name shows as "微信第三方平台", with no registration number and no contact details — fine for trying things out locally, but a live site must show its ICP registration number. The workspace `docker-compose.yml` uses this image.
 
 ## Nginx
 
