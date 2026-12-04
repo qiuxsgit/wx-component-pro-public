@@ -89,7 +89,7 @@ const links = [
         workbench.href = loginHref
       }
       login.href = loginHref
-      register.href = login.href
+      register.href = new URL('/register', consoleURL).href
       account.href = new URL('/password', consoleURL).href
 
       let masked = ''
