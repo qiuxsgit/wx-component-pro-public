@@ -1,14 +1,12 @@
 ---
-import { siteAsset } from '@/config/site'
-
-const mark = siteAsset('brand-mark.png')
+import { SITE_ICON } from '@/config/site'
 ---
 
 <figure class="product-art" aria-label="管理台界面示意，包括授权账号、发布记录和回调事件">
   <div class="product-console" aria-hidden="true">
     <div class="console-bar">
       <span class="console-dots"><i></i><i></i><i></i></span>
-      {mark && <img src={mark} alt="" width="19" height="19" />}
+      <img data-site-icon src={SITE_ICON} alt="" width="19" height="19" />
       <b>平台管理台</b>
     </div>
     <div class="console-body">

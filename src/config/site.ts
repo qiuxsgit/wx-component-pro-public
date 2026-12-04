@@ -3,6 +3,8 @@ declare const process: { env: Record<string, string | undefined> }
 const env = process.env
 const assets = new Set<string>(JSON.parse(env.SITE_AVAILABLE_ASSETS ?? '[]'))
 
+export const SITE_ICON = '/favicon.svg'
+
 export const SITE = {
   name: env.SITE_NAME?.trim() || '微信第三方平台',
   operator: env.SITE_OPERATOR?.trim(),

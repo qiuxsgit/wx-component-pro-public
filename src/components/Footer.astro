@@ -1,16 +1,15 @@
 ---
-import { SITE, siteAsset } from '@/config/site'
+import { SITE, SITE_ICON } from '@/config/site'
 
 const year = new Date().getFullYear()
-const mark = siteAsset('brand-mark.png')
 ---
 
 <footer class="site-footer">
   <div class="site-wrap">
     <div class="footer-row footer-top">
       <a href="/" class="site-brand">
-        {mark && <img src={mark} alt="" width="25" height="25" />}
-        {SITE.name}
+        <img data-site-icon src={SITE_ICON} alt="" width="25" height="25" />
+        <span data-site-name>{SITE.name}</span>
       </a>
       <nav class="footer-nav" aria-label="页脚导航">
         <a href="/services/">产品服务</a>
@@ -19,7 +18,7 @@ const mark = siteAsset('brand-mark.png')
       </nav>
     </div>
     <div class="footer-row footer-bottom">
-      <p>© {year} {SITE.operator || SITE.name}</p>
+      <p>© {year} {SITE.operator || <span data-site-name>{SITE.name}</span>}</p>
       {SITE.icp && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{SITE.icp}</a>}
       {SITE.police && <span>{SITE.police}</span>}
     </div>

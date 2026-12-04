@@ -45,7 +45,9 @@ html {
 }
 .site-header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 61px; gap: 18px; line-height: 20px; }
 .site-brand { display: inline-flex; gap: 9px; align-items: center; font-size: 17px; font-weight: 700; }
-.site-brand img { flex: none; object-fit: contain; border-radius: 7px; }
+.site-brand img { flex: none; border-radius: 7px; }
+[data-site-icon] { object-fit: contain; }
+[data-site-name] { overflow-wrap: anywhere; }
 .site-nav { display: flex; align-items: center; gap: 34px; color: var(--color-muted); font-size: 13px; white-space: nowrap; }
 .site-header .site-brand { min-width: 0; }
 .site-header .site-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
