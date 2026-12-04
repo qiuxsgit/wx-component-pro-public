@@ -21,7 +21,7 @@ const links = [
       {links.map(({ href, label }) => (
         <a href={href} aria-current={pathname === (href.replace(/\/$/, '') || '/') ? 'page' : undefined}>{label}</a>
       ))}
-      <a data-console-link target="_blank" rel="noopener" hidden>微信工作台</a>
+      <a data-console-link target="_blank" rel="noopener" hidden>工作台</a>
     </nav>
     <div class="site-session" hidden>
       <a class="site-session-register" target="_blank" rel="noopener">注册</a>
@@ -34,7 +34,8 @@ const links = [
           </svg>
         </span>
         <span class="sr-only">账号安全</span>
-        <span data-session-phone></span>
+        <span class="site-session-name" hidden></span>
+        <span class="site-session-phone"></span>
       </a>
     </div>
   </div>
@@ -46,12 +47,16 @@ const links = [
   const register = session?.querySelector<HTMLAnchorElement>('.site-session-register')
   const login = session?.querySelector<HTMLAnchorElement>('.site-session-login')
   const account = session?.querySelector<HTMLAnchorElement>('.site-session-account')
-  const phone = session?.querySelector<HTMLElement>('[data-session-phone]')
+  const name = session?.querySelector<HTMLElement>('.site-session-name')
+  const phone = session?.querySelector<HTMLElement>('.site-session-phone')
 
-  if (workbench && session && register && login && account && phone) {
+  if (workbench && session && register && login && account && name && phone) {
     let current: AbortController | undefined
 
-    const showAccount = (masked: string) => {
+    const showAccount = (masked: string, nickname = '') => {
+      name.textContent = nickname
+      name.title = nickname
+      name.hidden = !nickname
       phone.textContent = masked
       register.hidden = login.hidden = Boolean(masked)
       account.hidden = !masked
@@ -78,25 +83,34 @@ const links = [
         showAccount('')
         return
       }
-      if (workbench.href !== consoleURL.href) showAccount('')
-      workbench.href = consoleURL.href
-      login.href = new URL('/login', consoleURL).href
+      const loginHref = new URL('/login', consoleURL).href
+      if (login.href !== loginHref) {
+        showAccount('')
+        workbench.href = loginHref
+      }
+      login.href = loginHref
       register.href = login.href
       account.href = new URL('/password', consoleURL).href
 
       let masked = ''
+      let nickname = ''
       try {
         const endpoint = new URL('/api/v1/auth/site-session', consoleURL)
         const response = await fetch(endpoint, { credentials: 'include', cache: 'no-store', signal })
         if (response.ok) {
           const body = await response.json()
           const value = body?.data?.phone_masked
-          if (body?.code === 200 && typeof value === 'string' && /^1\d{2}\*{4}\d{4}$/.test(value)) masked = value
+          if (body?.code === 200 && typeof value === 'string' && /^1\d{2}\*{4}\d{4}$/.test(value)) {
+            masked = value
+            if (typeof body.data.nickname === 'string') nickname = body.data.nickname.trim()
+          }
         }
       } catch {
         // 登录链接同时是会话状态暂时无法查询时的入口。
       }
-      if (!signal.aborted) showAccount(masked)
+      if (signal.aborted) return
+      workbench.href = masked ? consoleURL.href : loginHref
+      showAccount(masked, nickname)
     }
 
     void refresh()
