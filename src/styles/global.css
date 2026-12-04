@@ -54,6 +54,7 @@ html {
 .site-session { display: flex; flex: none; align-items: center; justify-content: end; min-width: 128px; min-height: 44px; }
 .site-session a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding-inline: 12px; border-radius: 999px; font-size: 13px; font-weight: 650; }
 .site-nav a[hidden], .site-session[hidden], .site-session a[hidden] { display: none; }
+.site-session-register:hover { color: var(--color-accent); }
 .site-session-login { min-width: 58px; background: var(--color-action); color: var(--color-accent-fg); }
 .site-session-login:hover { background: var(--color-accent); }
 .site-session-account { gap: 7px; background: var(--color-surface); color: var(--color-fg); font-variant-numeric: tabular-nums; }

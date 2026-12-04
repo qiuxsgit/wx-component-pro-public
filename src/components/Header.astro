@@ -24,6 +24,7 @@ const links = [
       <a data-console-link target="_blank" rel="noopener" hidden>微信工作台</a>
     </nav>
     <div class="site-session" hidden>
+      <a class="site-session-register" target="_blank" rel="noopener">注册</a>
       <a class="site-session-login" target="_blank" rel="noopener">登录</a>
       <a class="site-session-account" target="_blank" rel="noopener" hidden>
         <span class="site-session-icon" aria-hidden="true">
@@ -42,16 +43,17 @@ const links = [
 <script>
   const workbench = document.querySelector<HTMLAnchorElement>('[data-console-link]')
   const session = document.querySelector<HTMLElement>('.site-session')
+  const register = session?.querySelector<HTMLAnchorElement>('.site-session-register')
   const login = session?.querySelector<HTMLAnchorElement>('.site-session-login')
   const account = session?.querySelector<HTMLAnchorElement>('.site-session-account')
   const phone = session?.querySelector<HTMLElement>('[data-session-phone]')
 
-  if (workbench && session && login && account && phone) {
+  if (workbench && session && register && login && account && phone) {
     let current: AbortController | undefined
 
     const showAccount = (masked: string) => {
       phone.textContent = masked
-      login.hidden = Boolean(masked)
+      register.hidden = login.hidden = Boolean(masked)
       account.hidden = !masked
     }
 
@@ -79,6 +81,7 @@ const links = [
       if (workbench.href !== consoleURL.href) showAccount('')
       workbench.href = consoleURL.href
       login.href = new URL('/login', consoleURL).href
+      register.href = login.href
       account.href = new URL('/password', consoleURL).href
 
       let masked = ''

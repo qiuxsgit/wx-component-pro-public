@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, statSync } from 'node:fs'
+import { chmodSync, copyFileSync, mkdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import assetNames from '../src/config/site-assets.json' with { type: 'json' }
 
@@ -31,5 +31,9 @@ for (const command of ['check', 'build']) {
 if (assets.length) {
   const output = 'dist/site-assets'
   mkdirSync(output, { recursive: true })
-  for (const name of assets) copyFileSync(join(input, name), join(output, name))
+  for (const name of assets) {
+    const target = join(output, name)
+    copyFileSync(join(input, name), target)
+    chmodSync(target, 0o644)
+  }
 }
