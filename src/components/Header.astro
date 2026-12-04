@@ -15,12 +15,90 @@ const links = [
   <div class="site-wrap site-header-inner">
     <a href="/" class="site-brand">
       <img src={mark} alt="" width="29" height="29" />
-      {SITE.name}
+      <span>{SITE.name}</span>
     </a>
     <nav class="site-nav" aria-label="主导航">
       {links.map(({ href, label }) => (
         <a href={href} aria-current={pathname === (href.replace(/\/$/, '') || '/') ? 'page' : undefined}>{label}</a>
       ))}
+      <a data-console-link target="_blank" rel="noopener" hidden>微信工作台</a>
     </nav>
+    <div class="site-session" hidden>
+      <a class="site-session-login" target="_blank" rel="noopener">登录</a>
+      <a class="site-session-account" target="_blank" rel="noopener" hidden>
+        <span class="site-session-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="12" cy="8" r="3.25" />
+            <path d="M5.5 19c0-2.7 2.9-5 6.5-5s6.5 2.3 6.5 5" />
+          </svg>
+        </span>
+        <span class="sr-only">账号安全</span>
+        <span data-session-phone></span>
+      </a>
+    </div>
   </div>
 </header>
+
+<script>
+  const workbench = document.querySelector<HTMLAnchorElement>('[data-console-link]')
+  const session = document.querySelector<HTMLElement>('.site-session')
+  const login = session?.querySelector<HTMLAnchorElement>('.site-session-login')
+  const account = session?.querySelector<HTMLAnchorElement>('.site-session-account')
+  const phone = session?.querySelector<HTMLElement>('[data-session-phone]')
+
+  if (workbench && session && login && account && phone) {
+    let current: AbortController | undefined
+
+    const showAccount = (masked: string) => {
+      phone.textContent = masked
+      login.hidden = Boolean(masked)
+      account.hidden = !masked
+    }
+
+    const readConsoleURL = async (signal: AbortSignal) => {
+      const response = await fetch('/api/public/v1/site', { credentials: 'omit', cache: 'no-store', signal })
+      if (!response.ok) return null
+      const body = await response.json()
+      const value = body?.data?.console_url
+      const url = body?.code === 200 && typeof value === 'string' ? URL.parse(value) : null
+      return url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url : null
+    }
+
+    const refresh = async () => {
+      current?.abort()
+      const controller = new AbortController()
+      current = controller
+      const { signal } = controller
+      const consoleURL = await readConsoleURL(signal).catch(() => null)
+      if (signal.aborted) return
+      workbench.hidden = session.hidden = !consoleURL
+      if (!consoleURL) {
+        showAccount('')
+        return
+      }
+      if (workbench.href !== consoleURL.href) showAccount('')
+      workbench.href = consoleURL.href
+      login.href = new URL('/login', consoleURL).href
+      account.href = new URL('/password', consoleURL).href
+
+      let masked = ''
+      try {
+        const endpoint = new URL('/api/v1/auth/site-session', consoleURL)
+        const response = await fetch(endpoint, { credentials: 'include', cache: 'no-store', signal })
+        if (response.ok) {
+          const body = await response.json()
+          const value = body?.data?.phone_masked
+          if (body?.code === 200 && typeof value === 'string' && /^1\d{2}\*{4}\d{4}$/.test(value)) masked = value
+        }
+      } catch {
+        // 登录链接同时是会话状态暂时无法查询时的入口。
+      }
+      if (!signal.aborted) showAccount(masked)
+    }
+
+    void refresh()
+    window.addEventListener('focus', refresh)
+    window.addEventListener('pageshow', event => { if (event.persisted) void refresh() })
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh() })
+  }
+</script>

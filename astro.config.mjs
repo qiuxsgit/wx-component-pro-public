@@ -10,5 +10,8 @@ export default defineConfig({
   build: { format: 'directory' },
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      proxy: { '/api/public/v1/site': 'http://127.0.0.1:8080' },
+    },
   },
 })

@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 **wx-component-pro-public** —— 微信服务商平台的**公开站**（面向客户的官网），纯静态多页站点。
-不登录、不调后端接口、不持有任何凭据。管理端是另一个仓库（`wx-component-pro-admin`），两者不共享代码。
+登录由独立的微信工作台提供。官网浏览器端查询管理员保存的工作台地址及工作台会话的脱敏状态。管理端另在 `wx-component-pro-admin` 仓库。
 
 ## Development Commands
 
@@ -48,7 +48,7 @@ public/           原样拷贝到 dist/ 的静态文件（favicon、robots.txt�
    **ICP 备案号上线前必填**（境内网站页脚须展示并链到 `https://beian.miit.gov.cn/`）。
 3. **颜色只走 `styles/global.css` 的 `@theme` 变量**（`bg-surface` / `text-muted` / `bg-accent` …）。
    禁止写死 `#rrggbb`，禁止 Tailwind 自带调色板（`bg-slate-*` 之类）。
-4. **保持纯静态**：不加 SSR adapter，不在页面里调后端接口。真需要动态能力时先回来讨论拓扑。
+4. **保持纯静态**：不加 SSR adapter。官网页头的浏览器脚本查询同源官网设置和工作台登录状态，其他页面内容在构建期生成。
 5. **多页站点不是 SPA**：Nginx 对未知路径返回 404 页，不要回落到 `index.html`。
 6. import 用 `@/` 别名（`tsconfig.json` 的 `paths`），不用 `../../..`。
 7. **[重要] 停在 Astro 6，不要升 Astro 7**（2026-12-02）：Astro 7 的编译器换成了 Rust 原生 binding
@@ -56,6 +56,12 @@ public/           原样拷贝到 dist/ 的静态文件（favicon、robots.txt�
    i7-3740QM（只有 AVX、没有 AVX2）——`astro check` 一启动就 SIGILL，流水线报 `exit code 132`。
    Astro 6 用的是 WASM 版 `@astrojs/compiler`，与 CPU 无关。构建机换了 CPU 再考虑升级。
    同理 `vite` 在 devDependencies 里钉在 7：`@tailwindcss/vite` 的 peer 否则会解析到 vite 8，与 Astro 6 的类型对不上。
+
+## UI 设计规范
+
+- 桌面宽屏优先把空间留给内容。页头、正文和页脚使用一致的左右边距。宽屏上的服务卡片、列表和操作区应随容器扩展，避免两侧出现大块空白。说明长文可以单独限制行宽，避免因此压窄整个页面。窄屏保留 16–20 px 边距，内容随屏幕重排。
+- 同一操作区突出一个主操作，次操作使用次按钮或文字链接。按钮复用站点令牌，统一高度、圆角和内边距。表单与表格中的按钮保持紧凑，并提供清晰的悬停、键盘聚焦和禁用状态。
+- 预览和验收至少看一档宽屏（1440 px 或以上）及一档手机宽度，确认可用空间得到利用，页面没有横向溢出。
 
 ## 提交
 

@@ -42,6 +42,8 @@ npm run preview
 
 三个联系方式都为空时，联系页只剩标题，不显示引导语和卡片。
 
+在管理端「平台 → 官网设置」填写微信工作台地址。官网浏览器通过同源 `/api/public/v1/site` 读取配置。配置留空时隐藏入口。两站使用同一主域下的 HTTPS 子域时，服务端通过 `USER_AUTH_PUBLIC_ORIGINS` 允许官网查询工作台登录状态。开发服务器将官网设置接口代理到 `http://127.0.0.1:8080`。
+
 **境内网站必须在页脚展示 ICP 备案号**，上线前一定要填 `SITE_ICP`，备案号要与正式访问的域名匹配。
 
 品牌素材放在 `SITE_ASSET_DIR` 指定的目录，可以是仓库外的路径。文件名固定，清单在 [`src/config/site-assets.json`](src/config/site-assets.json)：
@@ -103,9 +105,9 @@ docker build -t wx-component-pro-public \
 docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```
 
-镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。
+镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。启动时通过 `API_UPSTREAM` 指定官网设置接口的服务端地址，默认 `http://server:8080`。
 
-构建阶段支持 `SITE_NAME`、`SITE_OPERATOR`、`SITE_ICP`、`SITE_POLICE`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_REQUIRE_CONFIG` 对应的 `--build-arg`，`.env.local` 不会进入构建上下文（`.dockerignore` 排除了 `.env*`），只能靠 `--build-arg` 传。这些值在构建时就写进静态 HTML，改了要重新 `docker build`，不是运行时环境变量。品牌素材（`brand-mark.png` 等）要提前放进 `.site-assets/`，它没被 `.dockerignore` 排除，存在的话会随构建上下文一起带入镜像。不传任何 `--build-arg` 时站点资料取默认值：名称显示为「微信第三方平台」，没有备案号和联系方式，仅适合本地体验；正式上线的站点必须展示 ICP 备案号。工作区根目录的 `docker-compose.yml` 用的就是这个镜像。
+构建阶段支持 `SITE_NAME`、`SITE_OPERATOR`、`SITE_ICP`、`SITE_POLICE`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_REQUIRE_CONFIG` 对应的 `--build-arg`，`.env.local` 不会进入构建上下文（`.dockerignore` 排除了 `.env*`），只能靠 `--build-arg` 传。这些值在构建时就写进静态 HTML，改了要重新 `docker build`。品牌素材（`brand-mark.png` 等）要提前放进 `.site-assets/`，它没被 `.dockerignore` 排除，存在的话会随构建上下文一起带入镜像。不传任何 `--build-arg` 时站点名为「微信第三方平台」，没有备案号和联系方式，仅适合本地体验。正式上线的站点必须展示 ICP 备案号。工作区根目录的 `docker-compose.yml` 用的就是这个镜像。
 
 ## Nginx
 
@@ -114,6 +116,11 @@ docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```nginx
 server_name www.example.com;
 root /web/deploy/wx-component-pro-public;   # 与部署时的静态目录一致
+
+location = /api/public/v1/site {
+    proxy_set_header Cookie "";
+    proxy_pass http://wx_component_pro;    # 使用实际的服务端 upstream
+}
 
 location / {
     try_files $uri $uri/ =404;
