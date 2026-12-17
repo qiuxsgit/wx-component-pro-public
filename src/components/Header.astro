@@ -7,6 +7,7 @@ const links = [
   { href: '/services/', label: '产品服务' },
   { href: '/about/', label: '关于我们' },
   { href: '/contact/', label: '联系我们' },
+  { href: '/docs/', label: '接口文档' },
 ]
 ---
 
@@ -18,7 +19,7 @@ const links = [
     </a>
     <nav class="site-nav" aria-label="主导航">
       {links.map(({ href, label }) => (
-        <a href={href} aria-current={pathname === (href.replace(/\/$/, '') || '/') ? 'page' : undefined}>{label}</a>
+        <a href={href} aria-current={pathname === (href.replace(/\/$/, '') || '/') || (href === '/docs/' && pathname.startsWith(href)) ? 'page' : undefined}>{label}</a>
       ))}
       <a data-console-link target="_blank" rel="noopener" hidden>工作台</a>
     </nav>

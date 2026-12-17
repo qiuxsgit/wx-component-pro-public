@@ -11,7 +11,10 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     server: {
-      proxy: { '/api/public/v1/site': 'http://127.0.0.1:8080' },
+      proxy: {
+        '/api/public/v1/site': 'http://127.0.0.1:8080',
+        '^/api/v1/integration/authorizer-access-token$': 'http://127.0.0.1:8080',
+      },
     },
   },
 })

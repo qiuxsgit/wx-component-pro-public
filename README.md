@@ -114,6 +114,13 @@ location = /api/public/v1/site {
     proxy_pass http://wx_component_pro;    # 使用实际的服务端 upstream
 }
 
+location = /api/v1/integration/authorizer-access-token {
+    proxy_set_header Cookie "";
+    proxy_cache off;
+    add_header Cache-Control "no-store" always;
+    proxy_pass http://wx_component_pro;    # 使用实际的服务端 upstream
+}
+
 location / {
     try_files $uri $uri/ =404;
 }
@@ -132,15 +139,23 @@ location /_astro/ {
 
 完整的 server 块（证书、HTTPS）见工作区 [`docs/deployment.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/deployment.md) 第 6.1 节。
 
+## 接口文档
+
+主导航的「接口文档」进入 `/docs/`，访问密钥、签名与鉴权、获取微信账号令牌分别位于 `/docs/access-keys/`、`/docs/signature/`、`/docs/api/authorizer-access-token/`。
+
+在 `src/config/docs.json` 维护页面、段落、请求与响应示例、签名测试向量和 AI 接入要求。Astro 构建独立页面，浏览器读取带内容哈希的 JSON。修改后重新构建。复制 Markdown 会包含所选的请求示例，不读取表单或测试结果。
+
+在线测试需要 HTTPS 或 localhost。开发时同源代理到本机 8080，Docker 和手工 Nginx 部署应按上方配置精确代理令牌接口。该接口使用真实密钥和微信账号，建议使用短期测试密钥。签名在浏览器中完成，请求不带 Cookie 或 AccessSecret。
+
 ## 质量门控
 
-提交前三项必须全部通过：
+提交前运行以下检查。
 
 ```bash
-npm run typecheck && npm run lint && npm run build
+npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-`typecheck` 要求 0 errors、0 warnings、0 hints。本仓目前没有需要单测的纯逻辑，所以没有 `test` 脚本。贡献流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+`typecheck` 要求 0 errors、0 warnings、0 hints。单测覆盖签名、请求和文档复制。贡献流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ## 许可证
 

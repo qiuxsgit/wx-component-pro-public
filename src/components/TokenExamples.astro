@@ -1,0 +1,34 @@
+<aside id="rail" aria-label="接口示例与测试">
+  <div class="switch">
+    <button aria-pressed="true" id="show-samples"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>代码示例</button>
+    <button aria-pressed="false" id="show-test"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>在线测试</button>
+  </div>
+  <div id="samples">
+    <div class="dark">
+      <div class="bar">请求示例<select aria-label="示例语言" id="lang"></select><button data-copy="req" aria-label="复制请求示例"></button></div>
+      <pre id="req" tabindex="0"></pre>
+    </div>
+    <div class="dark">
+      <div class="bar">响应示例<select aria-label="响应状态" id="status"></select><button data-copy="res" aria-label="复制响应示例"></button></div>
+      <pre id="res" tabindex="0"></pre>
+    </div>
+    <p>请根据响应中的 code 判断业务结果。<a href="#errors">查看错误码 ↗</a></p>
+  </div>
+  <div id="test" hidden>
+    <form id="test-form" autocomplete="off">
+      <div class="heading"><h3>请求参数</h3><button type="reset">清空</button></div>
+      <fieldset>
+        <label>AccessKey<input id="key" required pattern="ak_[A-Za-z0-9_\-]{1,29}" placeholder="ak_…" spellcheck="false" /></label>
+        <label>AccessSecret<input id="secret" type="password" required autocomplete="off" placeholder="仅在本页计算签名" /></label>
+        <label>AppID<input id="appid" required pattern="[A-Za-z0-9_\-]{1,32}" placeholder="微信账号 AppID" spellcheck="false" /></label>
+        <p>将向当前站点请求真实令牌，请使用短期测试密钥。AccessSecret 仅在本地计算签名。</p>
+        <button class="primary" type="submit">发送请求</button>
+      </fieldset>
+    </form>
+    <div id="result" class="dark" role="status" hidden>
+      <div class="bar">测试结果<small id="time"></small></div>
+      <pre id="output"></pre>
+      <button id="reveal" hidden>显示令牌</button>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,130 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import TokenExamples from '@/components/TokenExamples.astro'
+import docs from '@/config/docs.json'
+import dataURL from '@/config/docs.json?url'
+import { signingInput, type Section } from '@/scripts/document'
+import '@/styles/docs.css'
+
+export function getStaticPaths() {
+  return docs.pages.map((page, index) => ({
+    params: { slug: page.path.slice('/docs/'.length, -1) || undefined },
+    props: { index },
+  }))
+}
+
+const { index } = Astro.props
+const { pages, token } = docs
+const page = pages[index]
+const sections: Section[] = page.sections
+const api = page.path.startsWith('/docs/api/')
+const tokenPage = pages.find(p => p.path.startsWith('/docs/api/'))!
+const guides = pages.filter(p => !p.path.startsWith('/docs/api/'))
+const icons = [
+  'm13 2-10 12h8l-1 8 11-13h-9z',
+  'M14 15a6 6 0 1 0-5-5l-7 7v5h5v-3h3zM16 8h.1',
+  'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
+]
+const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
+---
+<BaseLayout title={page.title + ' · 接口文档'} description={page.description}>
+  <div class:list={['docs', { guide: !api }]} data-url={dataURL} data-path={page.path}>
+    <nav id="directory" aria-label="文档目录">
+      <div class="book">
+        <svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>
+        接口文档 <small>v1</small>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M16 16l5 5"/></svg>
+        <input type="search" placeholder="搜索文档" aria-label="搜索文档" id="search" />
+        <kbd>/</kbd>
+      </label>
+      <div class="group">
+        <b>开发指南</b>
+        {guides.map((p, i) => <a href={p.path} aria-current={p === page ? 'page' : undefined} data-terms={p.sections.map(s => s.title).join(' ')}>
+          <svg viewBox="0 0 24 24"><path d={icons[i]}/></svg>{p.title}
+        </a>)}
+      </div>
+      <div class="group">
+        <b>微信账号</b>
+        <a class="endpoint-item" href={tokenPage.path} aria-current={api ? 'page' : undefined} data-terms={token.path}>
+          <span class="verb">{token.method}</span>{tokenPage.title}
+        </a>
+        {api && <div class="tree">{sections.map(s => <a href={'#' + s.id}>{s.title}</a>)}</div>}
+      </div>
+      <p id="nothing" hidden>未找到相关文档</p>
+    </nav>
+    <article>
+      <div class="crumb">
+        <a href="/docs/">接口文档</a><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        <span>{api ? '微信账号' : '开发指南'}</span>
+        <button class="share" data-share="" aria-label="复制页面链接">
+          <svg viewBox="0 0 24 24"><path d={chain}/></svg><span>复制链接</span>
+        </button>
+        <button id="markdown" title="复制供 AI 接入的 Markdown 文档" disabled>
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8m-8 4h6"/></svg>
+          复制 Markdown
+        </button>
+        <button id="menu" aria-controls="directory" aria-expanded="false">目录</button>
+      </div>
+      <div class="heading">
+        <h1>{page.title}</h1>
+        {api && <button class="primary" id="try"><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg>在线测试</button>}
+      </div>
+      <p class="intro">{page.description}</p>
+      <p id="load-error" hidden role="alert">未能加载文档数据。<a href={page.path}>重新加载</a></p>
+      {api && <>
+        <div class="endpoint">
+          <span class="verb">{token.method}</span><code id="path">{token.path}</code>
+          <button data-copy="path" aria-label="复制接口路径"></button>
+        </div>
+        <div class="meta">
+          <span><svg viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>{token.auth}</span>
+          <span>application/json</span><a href="/docs/signature/">签名规则 ↗</a>
+        </div>
+      </>}
+      {sections.map(s => <section id={s.id}>
+        <h2>{s.title}{s.subtitle && <small>{s.subtitle}</small>}
+          <button class="anchor" data-share={s.id} aria-label="复制章节链接" title="复制章节链接">
+            <svg viewBox="0 0 24 24"><path d={chain}/></svg>
+          </button>
+        </h2>
+        {s.id === 'headers' && <p>{token.requestNote}</p>}
+        {s.text && <p>{s.text}</p>}
+        {s.list && <ul>{s.list.map(item => <li>{item}</li>)}</ul>}
+        {s.steps?.map((step, i) => <div class="step">
+          <i>{i+1}</i><h3>{step.title}</h3><p>{step.text}</p><a href={step.href}>{step.label} →</a>
+        </div>)}
+        {s.columns && <table>
+          <thead><tr>{s.columns.map(c => <th>{c}</th>)}</tr></thead>
+          <tbody>{s.rows?.map(row => <tr>{row.map(cell => <td class:list={{req: cell === '必填'}}>{cell}</td>)}</tr>)}</tbody>
+        </table>}
+        {s.id === 'format' && <div class="dark">
+          <div class="bar">签名原文<button data-copy="raw" aria-label="复制签名原文"></button></div>
+          <pre id="raw">{signingInput(token)}</pre>
+        </div>}
+        {s.id === 'example' && <div class="hint"><code>{token.sample.signature}</code></div>}
+        {(s.note || s.link) && <div class="hint">{s.note} {s.link && <a href={s.link.href}>{s.link.label} ↗</a>}</div>}
+      </section>)}
+      <div class="turn">
+        {index > 0 && <a href={pages[index-1].path}><small>← 上一篇</small>{pages[index-1].title}</a>}
+        {pages[index+1] && <a href={pages[index+1].path}><small>下一篇 →</small>{pages[index+1].title}</a>}
+      </div>
+    </article>
+    {api ? <TokenExamples /> : <aside class="toc">
+      <b>本页目录</b>
+      <div class="tree">{sections.map(s => <a href={'#' + s.id}>{s.title}</a>)}</div>
+      <div class="related"><b>相关文档</b>
+        {pages.filter(p => p !== page).map(p => <a href={p.path}>{p.title} ↗</a>)}
+      </div>
+    </aside>}
+    <div class="toast" hidden id="toast" role="status"></div>
+    <dialog id="fallback"><b>请手动复制下方内容</b><textarea readonly aria-label="复制内容"></textarea>
+      <form method="dialog"><button>关闭</button></form>
+    </dialog>
+    <template id="copy-icon"><svg viewBox="0 0 24 24"><path d="M8 8h13v13H8zM15 5V3H3v12h2"/></svg></template>
+  </div>
+</BaseLayout>
+<script>
+  import '@/scripts/docs'
+</script>

@@ -19,6 +19,18 @@
   --color-hero: #f7f9fc;
   --color-hero-end: #e3efff;
   --color-rose: #faeeed;
+  --color-doc-ink: #172338;
+  --color-doc-muted: #52627a;
+  --color-doc-required: #b14731;
+  --color-code: #152136;
+  --color-code-bar: #1e2d45;
+  --color-code-control: #30425e;
+  --color-code-text: #d4e1f6;
+  --color-code-number: #94a5c2;
+  --color-code-key: #86bdff;
+  --color-code-string: #9ce6c6;
+  --color-code-keyword: #c6a5ff;
+  --color-code-value: #ffc084;
   --color-warm: #faede2;
   --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }

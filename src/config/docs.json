@@ -1,0 +1,553 @@
+{
+  "pages": [
+    {
+      "title": "接入指南",
+      "path": "/docs/",
+      "description": "从创建工作空间访问密钥开始，完成第一次签名请求，获取微信账号令牌。",
+      "task": "在现有业务服务端完成首次微信账号令牌调用。列出需人工完成的工作台配置，按项目现有技术栈实现调用与测试。",
+      "acceptance": [
+        "固定签名向量通过。发送的请求体逐字节等于签名时使用的正文。重试时 nonce 不复用。",
+        "模拟 HTTP 200 且 code=200 的成功响应，检查令牌为非空字符串。覆盖 HTTP 200 且 code=401 或 403、无效 JSON、传输失败。禁止将失败响应当令牌返回。"
+      ],
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "接入前准备",
+          "list": [
+            "确认目标公众号或小程序已授权给当前工作空间。",
+            "准备工作台的 HTTPS 地址，确认你有「管理访问密钥」权限。"
+          ]
+        },
+        {
+          "id": "steps",
+          "title": "完成首次调用",
+          "steps": [
+            {
+              "title": "创建访问密钥",
+              "text": "选择微信账号，设置密钥的有效期。在业务服务端保存 AccessKey 和 AccessSecret。",
+              "href": "/docs/access-keys/",
+              "label": "查看密钥配置"
+            },
+            {
+              "title": "计算请求签名",
+              "text": "准备时间戳和随机数，用 AccessSecret 对请求原文计算 HMAC-SHA256 签名。",
+              "href": "/docs/signature/",
+              "label": "查看签名规则"
+            },
+            {
+              "title": "获取微信账号令牌",
+              "text": "用已授权账号的 AppID 发起请求。响应中的 code 为 200 时，即可读取 data.access_token。",
+              "href": "/docs/api/authorizer-access-token/",
+              "label": "查看接口文档"
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "title": "验证调用结果",
+          "text": "在接口页面选择「在线测试」，检查返回的业务状态码。遇到错误时，请根据错误码检查参数、签名和账号权限。",
+          "link": {
+            "href": "/docs/api/authorizer-access-token/#errors",
+            "label": "查看错误码"
+          }
+        }
+      ]
+    },
+    {
+      "title": "访问密钥",
+      "path": "/docs/access-keys/",
+      "description": "一组访问密钥由 AccessKey 和 AccessSecret 组成。每组密钥可以单独设置可访问的微信账号和有效期。",
+      "task": "将工作空间访问密钥接入服务端配置。区分工作台人工操作和代码职责，支持按账号选择凭据和安全轮换。",
+      "acceptance": [
+        "缺少凭据时给出不含密钥值的配置错误。",
+        "未获授权的账号无法取令牌。验证配置切换后新请求使用新密钥。",
+        "使用 POST /api/v1/integration/authorizer-access-token 验证，HTTP 200 且业务 code=200 且 data.access_token 非空才算成功。",
+        "后续参考 /docs/signature/ 和 /docs/api/authorizer-access-token/。"
+      ],
+      "sections": [
+        {
+          "id": "permissions",
+          "title": "管理权限",
+          "text": "在微信工作台选择目标工作空间，进入「访问密钥」。所有者可直接管理，管理员需要所有者在「团队 → 角色权限」授予管理权限。"
+        },
+        {
+          "id": "create",
+          "title": "创建密钥",
+          "list": [
+            "进入目标工作空间的「访问密钥」，点击「创建密钥」。",
+            "填写用途名称，选择允许访问的微信账号，设置过期时间。",
+            "创建后复制 AccessKey 和 AccessSecret，存放在业务服务端的安全配置中。"
+          ],
+          "note": "AccessSecret 仅在创建时显示一次。请勿在聊天、日志或前端代码中保存密钥。"
+        },
+        {
+          "id": "credentials",
+          "title": "凭据用途",
+          "columns": [
+            "凭据",
+            "用途"
+          ],
+          "rows": [
+            [
+              "AccessKey",
+              "标识访问密钥，写入 X-Access-Key 请求头。"
+            ],
+            [
+              "AccessSecret",
+              "用于计算签名，无需随请求发送。"
+            ]
+          ]
+        },
+        {
+          "id": "rotate",
+          "title": "更换与吊销",
+          "text": "先创建一组新密钥，让业务服务切换并确认调用成功，再吊销旧密钥。吊销后无法恢复，已发出的微信令牌仍可能在到期前有效。"
+        }
+      ]
+    },
+    {
+      "title": "签名与鉴权",
+      "path": "/docs/signature/",
+      "description": "业务服务使用 HMAC-SHA256 对每次请求签名。平台根据 AccessKey 校验签名，再检查密钥对微信账号的访问权限。",
+      "task": "实现可单测的 HMAC-SHA256 签名函数。输入 AccessKey、AccessSecret、Unix 秒时间戳、nonce 和原始请求体字节，输出签名请求头。时间戳和 nonce 可在测试中固定。",
+      "acceptance": [
+        "固定输入必须匹配预期摘要。改变 JSON 空格、末尾追加换行或改用 CRLF 时，摘要必须变化。",
+        "覆盖时间戳偏差超过 300 秒、随机数重用和验签错误的 401。每次重试生成新随机数并重新计算签名。",
+        "区分 403 权限问题与 401 签名问题。禁止发送 AccessSecret 原文。"
+      ],
+      "sections": [
+        {
+          "id": "format",
+          "title": "构造签名原文",
+          "text": "按以下六行拼接签名原文，依次是大写方法、路径、AccessKey、时间戳、随机数和原始 JSON。行间使用单个换行符（\\n），末尾不换行。"
+        },
+        {
+          "id": "calculate",
+          "title": "计算签名",
+          "text": "以 AccessSecret 的 UTF-8 原文为密钥，无需 Base64 解码。用 HMAC-SHA256 计算摘要，转为小写十六进制后填入 X-Signature。"
+        },
+        {
+          "id": "example",
+          "title": "固定样例验算",
+          "text": "使用上方六行原文和示例密钥 example-secret 计算，结果应为"
+        },
+        {
+          "id": "retry",
+          "title": "验签失败与重试",
+          "text": "签名和发送必须使用同一份正文。空格和字段顺序都会影响结果。每次重试均需更换随机数并重新签名。如果仍然返回 401，请核对时间戳单位是否为秒，并检查随机数是否为 32 位小写十六进制字符串。"
+        }
+      ]
+    },
+    {
+      "title": "获取微信账号令牌",
+      "path": "/docs/api/authorizer-access-token/",
+      "description": "使用工作空间访问密钥，为指定的微信账号获取 access_token。业务服务可用它调用该账号已获授权的微信接口。",
+      "task": "按项目现有语言和 HTTP 客户端实现 getToken(appid) 并补充单元测试。成功返回微信账号令牌字符串，失败保留业务码、错误子码和请求追踪号。",
+      "acceptance": [
+        "固定签名向量通过。发送的请求体逐字节等于签名时使用的正文。重试时 nonce 不复用。",
+        "模拟 HTTP 200 且 code=200 的成功响应，检查令牌为非空字符串。覆盖 HTTP 200 且 code=401 或 403、无效 JSON、传输失败。禁止将失败响应当令牌返回。"
+      ],
+      "sections": [
+        {
+          "id": "headers",
+          "title": "请求头",
+          "subtitle": "Headers",
+          "columns": [
+            "名称",
+            "必填",
+            "说明"
+          ],
+          "rows": [
+            [
+              "Content-Type",
+              "必填",
+              "application/json，使用 UTF-8 编码。"
+            ],
+            [
+              "X-Access-Key",
+              "必填",
+              "工作台创建的 AccessKey，以 ak_ 开头。"
+            ],
+            [
+              "X-Timestamp",
+              "必填",
+              "Unix 秒级时间戳，与平台时间相差不超过 300 秒。"
+            ],
+            [
+              "X-Nonce",
+              "必填",
+              "每次请求生成 16 字节随机数，转成 32 位小写十六进制。"
+            ],
+            [
+              "X-Signature",
+              "必填",
+              "用 AccessSecret 计算的签名，格式为 64 位小写十六进制。"
+            ]
+          ]
+        },
+        {
+          "id": "body",
+          "title": "请求体",
+          "subtitle": "Body",
+          "columns": [
+            "字段",
+            "类型",
+            "必填",
+            "说明"
+          ],
+          "rows": [
+            [
+              "appid",
+              "string",
+              "必填",
+              "密钥已授权的微信账号 AppID。长度 1 至 32 位，可用英文字母、数字、下划线和短横线。"
+            ]
+          ],
+          "note": "签名和发送请使用同一份 JSON 原文。空格、换行或字段顺序的变化都会导致验签失败。",
+          "link": {
+            "href": "/docs/signature/#example",
+            "label": "查看签名示例"
+          }
+        },
+        {
+          "id": "response",
+          "title": "响应字段",
+          "subtitle": "Response",
+          "text": "接口用 HTTP 200 返回业务结果。请先判断 code，只有值为 200 时才能读取令牌。",
+          "columns": [
+            "字段",
+            "类型",
+            "说明"
+          ],
+          "rows": [
+            [
+              "code",
+              "number",
+              "业务状态码，200 表示成功。"
+            ],
+            [
+              "data.access_token",
+              "string",
+              "成功时返回的微信账号令牌，仅供业务服务端使用。"
+            ],
+            [
+              "subCode",
+              "number",
+              "失败时返回的业务错误子码。"
+            ],
+            [
+              "message",
+              "string",
+              "失败时的原因说明。"
+            ],
+            [
+              "requestId",
+              "string",
+              "请求追踪号，排查问题时请提供此值。"
+            ]
+          ]
+        },
+        {
+          "id": "errors",
+          "title": "错误码",
+          "subtitle": "Errors",
+          "columns": [
+            "code",
+            "含义",
+            "处理建议"
+          ],
+          "rows": [
+            [
+              "400",
+              "参数错误",
+              "检查 appid 格式、JSON 正文和路径中是否带有查询参数。"
+            ],
+            [
+              "401",
+              "验签失败",
+              "校准系统时间，核对签名原文与实际请求。生成新随机数后重试。"
+            ],
+            [
+              "403",
+              "无访问权限",
+              "核对密钥的有效期、吊销状态、账号范围、工作空间状态及微信授权。"
+            ],
+            [
+              "500",
+              "服务异常",
+              "稍后重试。若持续失败，请记录 requestId 联系技术支持。"
+            ],
+            [
+              "502",
+              "取令牌失败",
+              "检查该微信账号的授权状态，稍后重新签名并请求。"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "config": [
+    "CONSOLE_ORIGIN = 工作台 HTTPS 源地址，由部署环境提供。不要使用文档域名。",
+    "ACCESS_KEY = 工作空间 AccessKey，ACCESS_SECRET = 仅显示一次的 AccessSecret，APPID = 密钥授权范围内的微信账号 ID。变量名可按现有项目调整。",
+    "使用服务端密钥配置。不要索取真实密钥或把密钥、签名、令牌写入代码、日志、URL、前端或测试快照。测试使用示例凭据和模拟响应。"
+  ],
+  "token": {
+    "method": "POST",
+    "path": "/api/v1/integration/authorizer-access-token",
+    "auth": "HMAC-SHA256",
+    "requestNote": "所有请求头和正文字段均为必填项。请向工作台 HTTPS 域名发送请求，路径后不加查询参数，无需登录 Cookie。正文最多 4096 字节。",
+    "sample": {
+      "key": "ak_example",
+      "secret": "example-secret",
+      "timestamp": "1700000000",
+      "nonce": "000102030405060708090a0b0c0d0e0f",
+      "body": {
+        "appid": "wx1"
+      },
+      "signature": "0c402e794592faf8da8bb16283b8c547d33fe3a38df190973787988921e2f323"
+    },
+    "examples": {
+      "cURL": [
+        "curl -X POST \\",
+        "  \"${CONSOLE_ORIGIN%/}/api/v1/integration/authorizer-access-token\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  -H \"X-Access-Key: $ACCESS_KEY\" \\",
+        "  -H \"X-Timestamp: $TIMESTAMP\" \\",
+        "  -H \"X-Nonce: $NONCE\" \\",
+        "  -H \"X-Signature: $SIGNATURE\" \\",
+        "  -d '{\"appid\":\"wx1234567890abcdef\"}'"
+      ],
+      "Python": [
+        "import hmac, json, os, secrets, time",
+        "from urllib.request import Request, urlopen",
+        "",
+        "def get_token():",
+        "    env = os.environ",
+        "    path = '/api/v1/integration/authorizer-access-token'",
+        "    key = env['ACCESS_KEY']",
+        "    secret = env['ACCESS_SECRET'].encode()",
+        "    ts = str(int(time.time()))",
+        "    nonce = secrets.token_hex(16)",
+        "    body = json.dumps({'appid': env['APPID']}, separators=(',', ':'))",
+        "    raw = '\\n'.join(['POST', path, key, ts, nonce, body])",
+        "    signature = hmac.digest(secret, raw.encode(), 'sha256').hex()",
+        "    req = Request(env['CONSOLE_ORIGIN'].rstrip('/') + path,",
+        "                  data=body.encode(), headers={",
+        "        'Content-Type': 'application/json',",
+        "        'X-Access-Key': key, 'X-Timestamp': ts,",
+        "        'X-Nonce': nonce, 'X-Signature': signature,",
+        "    })",
+        "    with urlopen(req, timeout=15) as response:",
+        "        result = json.load(response)",
+        "    if result['code'] != 200:",
+        "        raise RuntimeError(result.get('message'), result.get('requestId'))",
+        "    return result['data']['access_token']"
+      ],
+      "Node.js": [
+        "import { createHmac, randomBytes } from 'node:crypto'",
+        "",
+        "export async function getToken() {",
+        "  const { CONSOLE_ORIGIN, ACCESS_KEY, ACCESS_SECRET, APPID } = process.env",
+        "  const path = '/api/v1/integration/authorizer-access-token'",
+        "  const ts = String(Math.floor(Date.now() / 1000))",
+        "  const nonce = randomBytes(16).toString('hex')",
+        "  const body = JSON.stringify({ appid: APPID })",
+        "  const raw = ['POST', path, ACCESS_KEY, ts, nonce, body].join('\\n')",
+        "  const signature = createHmac('sha256', ACCESS_SECRET).update(raw).digest('hex')",
+        "  const response = await fetch(new URL(path, CONSOLE_ORIGIN), {",
+        "    method: 'POST', body, redirect: 'error',",
+        "    headers: {",
+        "      'Content-Type': 'application/json',",
+        "      'X-Access-Key': ACCESS_KEY, 'X-Timestamp': ts,",
+        "      'X-Nonce': nonce, 'X-Signature': signature,",
+        "    },",
+        "  })",
+        "  if (!response.ok) throw new Error('HTTP ' + response.status)",
+        "  const result = await response.json()",
+        "  if (result.code !== 200) throw Object.assign(new Error(result.message), { code: result.code, subCode: result.subCode, requestId: result.requestId })",
+        "  if (typeof result.data?.access_token !== 'string' || !result.data.access_token) throw new Error('Missing access_token')",
+        "  return result.data.access_token",
+        "}"
+      ],
+      "Go": [
+        "package wechat",
+        "",
+        "import (",
+        "\t\"bytes\"",
+        "\t\"crypto/hmac\"",
+        "\t\"crypto/rand\"",
+        "\t\"crypto/sha256\"",
+        "\t\"encoding/hex\"",
+        "\t\"encoding/json\"",
+        "\t\"fmt\"",
+        "\t\"net/http\"",
+        "\t\"os\"",
+        "\t\"strconv\"",
+        "\t\"strings\"",
+        "\t\"time\"",
+        ")",
+        "",
+        "func GetToken(appid string) (string, error) {",
+        "\tconst path = \"/api/v1/integration/authorizer-access-token\"",
+        "\torigin := strings.TrimRight(os.Getenv(\"CONSOLE_ORIGIN\"), \"/\")",
+        "\tkey, secret := os.Getenv(\"ACCESS_KEY\"), os.Getenv(\"ACCESS_SECRET\")",
+        "\tbody, err := json.Marshal(map[string]string{\"appid\": appid})",
+        "\tif err != nil {",
+        "\t\treturn \"\", err",
+        "\t}",
+        "\tts := strconv.FormatInt(time.Now().Unix(), 10)",
+        "\tvar random [16]byte",
+        "\tif _, err := rand.Read(random[:]); err != nil {",
+        "\t\treturn \"\", err",
+        "\t}",
+        "\tnonce := hex.EncodeToString(random[:])",
+        "\traw := strings.Join([]string{\"POST\", path, key, ts, nonce, string(body)}, \"\\n\")",
+        "\tmac := hmac.New(sha256.New, []byte(secret))",
+        "\tmac.Write([]byte(raw))",
+        "",
+        "\treq, err := http.NewRequest(\"POST\", origin+path, bytes.NewReader(body))",
+        "\tif err != nil {",
+        "\t\treturn \"\", err",
+        "\t}",
+        "\treq.Header.Set(\"Content-Type\", \"application/json\")",
+        "\treq.Header.Set(\"X-Access-Key\", key)",
+        "\treq.Header.Set(\"X-Timestamp\", ts)",
+        "\treq.Header.Set(\"X-Nonce\", nonce)",
+        "\treq.Header.Set(\"X-Signature\", hex.EncodeToString(mac.Sum(nil)))",
+        "",
+        "\tclient := &http.Client{",
+        "\t\tTimeout: 15 * time.Second,",
+        "\t\tCheckRedirect: func(*http.Request, []*http.Request) error {",
+        "\t\t\treturn http.ErrUseLastResponse",
+        "\t\t},",
+        "\t}",
+        "\tres, err := client.Do(req)",
+        "\tif err != nil {",
+        "\t\treturn \"\", err",
+        "\t}",
+        "\tdefer res.Body.Close()",
+        "\tif res.StatusCode != http.StatusOK {",
+        "\t\treturn \"\", fmt.Errorf(\"HTTP %d\", res.StatusCode)",
+        "\t}",
+        "\tvar result struct {",
+        "\t\tCode, SubCode int",
+        "\t\tRequestID     string",
+        "\t\tData          struct {",
+        "\t\t\tToken string `json:\"access_token\"`",
+        "\t\t}",
+        "\t}",
+        "\tif err := json.NewDecoder(res.Body).Decode(&result); err != nil {",
+        "\t\treturn \"\", err",
+        "\t}",
+        "\tif result.Code != 200 || result.Data.Token == \"\" {",
+        "\t\treturn \"\", fmt.Errorf(\"code=%d subCode=%d requestId=%s\",",
+        "\t\t\tresult.Code, result.SubCode, result.RequestID)",
+        "\t}",
+        "\treturn result.Data.Token, nil",
+        "}"
+      ],
+      "Java": [
+        "// Java 17+，依赖 com.fasterxml.jackson.core:jackson-databind 2.x",
+        "import com.fasterxml.jackson.databind.ObjectMapper;",
+        "import java.net.URI;",
+        "import java.net.http.*;",
+        "import java.security.SecureRandom;",
+        "import java.time.Duration;",
+        "import java.time.Instant;",
+        "import java.util.HexFormat;",
+        "import java.util.Map;",
+        "import javax.crypto.Mac;",
+        "import javax.crypto.spec.SecretKeySpec;",
+        "import static java.nio.charset.StandardCharsets.UTF_8;",
+        "",
+        "public class WechatToken {",
+        "    private static final ObjectMapper JSON = new ObjectMapper();",
+        "    private static final HttpClient HTTP = HttpClient.newHttpClient();",
+        "    private static final SecureRandom RANDOM = new SecureRandom();",
+        "",
+        "    public static String getToken(String appid) throws Exception {",
+        "        String path = \"/api/v1/integration/authorizer-access-token\";",
+        "        URI url = URI.create(System.getenv(\"CONSOLE_ORIGIN\")).resolve(path);",
+        "        String key = System.getenv(\"ACCESS_KEY\");",
+        "        String secret = System.getenv(\"ACCESS_SECRET\");",
+        "        String body = JSON.writeValueAsString(Map.of(\"appid\", appid));",
+        "        String ts = Long.toString(Instant.now().getEpochSecond());",
+        "        byte[] bytes = new byte[16];",
+        "        RANDOM.nextBytes(bytes);",
+        "        String nonce = HexFormat.of().formatHex(bytes);",
+        "        String raw = String.join(\"\\n\", \"POST\", path, key, ts, nonce, body);",
+        "        Mac mac = Mac.getInstance(\"HmacSHA256\");",
+        "        mac.init(new SecretKeySpec(secret.getBytes(UTF_8), \"HmacSHA256\"));",
+        "        String signature = HexFormat.of().formatHex(mac.doFinal(raw.getBytes(UTF_8)));",
+        "",
+        "        var req = HttpRequest.newBuilder(url)",
+        "            .timeout(Duration.ofSeconds(15))",
+        "            .header(\"Content-Type\", \"application/json\")",
+        "            .header(\"X-Access-Key\", key)",
+        "            .header(\"X-Timestamp\", ts)",
+        "            .header(\"X-Nonce\", nonce)",
+        "            .header(\"X-Signature\", signature)",
+        "            .POST(HttpRequest.BodyPublishers.ofString(body, UTF_8))",
+        "            .build();",
+        "        var res = HTTP.send(req, HttpResponse.BodyHandlers.ofString(UTF_8));",
+        "        if (res.statusCode() != 200) {",
+        "            throw new IllegalStateException(\"HTTP \" + res.statusCode());",
+        "        }",
+        "        var result = JSON.readTree(res.body());",
+        "        var token = result.path(\"data\").path(\"access_token\");",
+        "        if (result.path(\"code\").asInt() != 200 || !token.isTextual() || token.asText().isEmpty()) {",
+        "            throw new IllegalStateException(\"code=\" + result.path(\"code\")",
+        "                + \" subCode=\" + result.path(\"subCode\")",
+        "                + \" requestId=\" + result.path(\"requestId\").asText());",
+        "        }",
+        "        return token.asText();",
+        "    }",
+        "}"
+      ],
+      "JSON": [
+        "{",
+        "  \"appid\": \"wx1234567890abcdef\"",
+        "}"
+      ]
+    },
+    "responses": [
+      {
+        "label": "200 成功",
+        "body": {
+          "code": 200,
+          "data": {
+            "access_token": "<微信账号令牌>"
+          }
+        }
+      },
+      {
+        "label": "400 参数错误",
+        "body": {
+          "code": 400,
+          "subCode": 40000,
+          "message": "请在 JSON 正文中提供有效的 appid",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "401 验签失败",
+        "body": {
+          "code": 401,
+          "subCode": 40100,
+          "message": "请求签名无效",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "403 无权限",
+        "body": {
+          "code": 403,
+          "subCode": 40300,
+          "message": "无访问权限",
+          "requestId": "example-request-id"
+        }
+      }
+    ]
+  }
+}
