@@ -1,4 +1,5 @@
 ---
+import WechatFollow from './WechatFollow.astro'
 import { SITE, SITE_ICON } from '@/config/site'
 
 const year = new Date().getFullYear()
@@ -16,6 +17,7 @@ const year = new Date().getFullYear()
         <a href="/about/">关于我们</a>
         <a href="/contact/">联系我们</a>
       </nav>
+      <WechatFollow />
     </div>
     <div class="footer-row footer-bottom">
       <p>© {year} {SITE.operator || <span data-site-name>{SITE.name}</span>}</p>

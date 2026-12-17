@@ -1,0 +1,12 @@
+---
+interface Props { card?: boolean }
+const { card = false } = Astro.props
+const Title = card ? 'h2' : 'strong'
+---
+<div class:list={['wechat-follow', { 'site-card': card }]} data-wechat hidden>
+  <img width="128" height="128" alt="" />
+  <div>
+    <Title data-wechat-name></Title>
+    <p data-wechat-guide></p>
+  </div>
+</div>

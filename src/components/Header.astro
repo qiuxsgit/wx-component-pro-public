@@ -84,6 +84,24 @@ const links = [
     siteIcons.forEach(image => image.setAttribute('src', icon ?? defaultIcon))
   }
 
+  function setWechat(settings: { wechat_qrcode_url?: string; wechat_name?: string; wechat_guide?: string } | null, signal: AbortSignal) {
+    const url = parseSiteURL(settings?.wechat_qrcode_url)
+    const name = settings?.wechat_name || '微信公众号'
+    const guide = settings?.wechat_guide || '微信扫码关注公众号'
+    document.querySelectorAll<HTMLElement>('[data-wechat]').forEach(block => {
+      block.hidden = true
+      if (!url) return
+      const qr = block.querySelector('img')!
+      qr.alt = name + '的公众号二维码'
+      block.querySelector('[data-wechat-name]')!.textContent = name
+      block.querySelector('[data-wechat-guide]')!.textContent = guide
+      qr.src = url.href
+      void qr.decode().then(() => {
+        if (!signal.aborted) block.hidden = false
+      }).catch(() => { /* 图片不可用时保持隐藏。 */ })
+    })
+  }
+
   function parseSiteURL(value: unknown) {
     const url = typeof value === 'string' ? URL.parse(value) : null
     return url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url : null
@@ -116,6 +134,7 @@ const links = [
       const settings = await readSiteSettings(signal).catch(() => null)
       if (signal.aborted) return
       setBrandName(typeof settings?.platform_name === 'string' ? settings.platform_name : '')
+      setWechat(settings, signal)
       void setBrandIcon(parseSiteURL(settings?.icon_url), signal)
       const consoleURL = parseSiteURL(settings?.console_url)
       workbench.hidden = session.hidden = !consoleURL

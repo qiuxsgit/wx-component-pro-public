@@ -1,4 +1,5 @@
 ---
+import WechatFollow from '@/components/WechatFollow.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { SITE, siteAsset } from '@/config/site'
 
@@ -13,7 +14,7 @@ const mailSubject = encodeURIComponent('微信第三方平台业务咨询')
     {(SITE.email || SITE.wechat || SITE.qq) && <p>授权托管、小程序发布或消息接入，欢迎联系我们。</p>}
   </div></section>
 
-  {(SITE.email || SITE.wechat || SITE.qq) && <div class="site-wrap site-body">
+  <div class="site-wrap site-body contact-body">
     <div class="site-grid contact-grid">
       {SITE.email && <article class="site-card">
         <span class="site-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
@@ -39,9 +40,10 @@ const mailSubject = encodeURIComponent('微信第三方平台业务咨询')
           </a>
         </div>
       </article>}
+      <WechatFollow card />
     </div>
-    <p class="contact-note"><strong>首次联系时</strong>，可以附上账号类型、目标上线时间和希望接入的服务。</p>
-  </div>}
+    {(SITE.email || SITE.wechat || SITE.qq) && <p class="contact-note"><strong>首次联系时</strong>，可以附上账号类型、目标上线时间和希望接入的服务。</p>}
+  </div>
 </BaseLayout>
 
 <script>

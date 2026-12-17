@@ -186,6 +186,14 @@ html {
 .identity dt { color: var(--color-muted); }
 .about-art { display: grid; place-items: center; min-height: 220px; border-radius: 20px; background: radial-gradient(circle, var(--color-bg), transparent 68%), var(--color-green-soft); }
 .about-art img { border-radius: 24px; }
+.contact-body:not(:has(.site-card:not([hidden]))), .wechat-follow[hidden] { display: none; }
+.wechat-follow { overflow-wrap: anywhere; }
+.wechat-follow img { object-fit: contain; flex: none; }
+.site-footer .wechat-follow:not([hidden]) { display: flex; align-items: center; gap: 14px; max-width: 100%; }
+.site-footer .wechat-follow img { width: 112px; height: 112px; }
+.site-footer .wechat-follow div { max-width: 210px; }
+.site-footer .wechat-follow strong { display: block; color: var(--color-fg); font-size: 15px; margin-bottom: 4px; }
+.contact-grid .wechat-follow { gap: 12px; }
 .contact-grid .site-card { min-height: 238px; }
 .contact-value { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 7px; overflow-wrap: anywhere; font-size: 14px; font-weight: 650; user-select: all; }
 .qq-open { justify-content: center; min-width: 44px; min-height: 44px; flex: none; border-radius: 10px; }
@@ -200,6 +208,12 @@ html {
 .site-footer .site-brand { color: var(--color-fg); font-size: 15px; }
 .site-footer a:hover { text-decoration: underline; }
 
+@media (min-width: 941px) {
+  .contact-grid:has(.wechat-follow:nth-child(4):not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 681px) and (max-width: 940px) {
+  .contact-grid:has(.wechat-follow:nth-child(4):not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 940px) {
   .site-wrap { width: calc(100% - 56px); }
   .hero-inner { min-height: 480px; gap: 20px; }
