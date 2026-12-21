@@ -8,7 +8,17 @@
 
 Astro 6 · TypeScript · Tailwind CSS 4
 
-页面有首页、产品服务、关于、联系和 404。站点读取官网配置及脱敏的工作台会话状态，登录由微信工作台处理。页面上只写服务端已经实现的能力，以工作区的 [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md) 为准，不放「即将上线」之类的占位。
+页面有首页、产品服务、接口文档与在线测试、关于、联系和 404。站点读取官网配置及脱敏的工作台会话状态，登录由微信工作台处理。页面上只写服务端已经实现的能力，以工作区的 [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md) 为准，不放「即将上线」之类的占位。
+
+## 目录结构
+
+| 入口 | 职责 |
+| --- | --- |
+| [src/pages/](src/pages/) 与 [src/pages/docs/](src/pages/docs/) | Astro 页面路由、接口文档静态页面 |
+| [src/layouts/](src/layouts/)、[src/components/](src/components/) 与 [src/styles/](src/styles/) | 页面布局、导航、公共组件与样式 |
+| [src/config/](src/config/) | `site.ts` 读取站点资料，`services.ts` 定义产品服务，`docs.json` 提供接口文档内容 |
+| [src/scripts/](src/scripts/) | 文档搜索、Markdown 复制与令牌接口在线测试 |
+| [public/](public/)、[scripts/](scripts/) 与 [docker/nginx.conf](docker/nginx.conf) | 静态资源、构建与部署脚本、容器路由 |
 
 ## 本地开发
 
@@ -97,7 +107,7 @@ docker build -t wx-component-pro-public \
 docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```
 
-镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。启动时通过 `API_UPSTREAM` 指定官网设置接口的服务端地址，默认 `http://server:8080`。
+镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。启动时通过 `API_UPSTREAM` 指定官网设置与令牌测试接口的服务端地址，默认 `http://server:8080`。
 
 通过 `--build-arg` 传入 `SITE_NAME`、`SITE_OPERATOR`、`SITE_ICP`、`SITE_POLICE`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_REQUIRE_CONFIG`。`.dockerignore` 排除 `.env*`。这些变量在构建期生效，修改后需重建镜像。如需 QQ 按钮图标，将 `qq-icon.png` 放在构建上下文的 `.site-assets/`。使用默认构建参数时，静态站名为「微信第三方平台」，备案号和联系方式为空。正式上线的站点必须展示 ICP 备案号。工作区根目录的 `docker-compose.yml` 使用此镜像。
 

@@ -8,7 +8,17 @@ This repository is a submodule of [wx-component-pro](https://gitee.com/qiuxsgit/
 
 Astro 6 · TypeScript · Tailwind CSS 4
 
-The pages are home, services, about, contact and 404. The site reads public site settings and masked Workbench session data. The WeChat Workbench handles sign-in. The site only describes capabilities the server has already implemented, as listed in the workspace's [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md).
+The pages are home, services, API documentation with live testing, about, contact and 404. The site reads public site settings and masked Workbench session data. The WeChat Workbench handles sign-in. The site only describes capabilities the server has already implemented, as listed in the workspace's [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md).
+
+## Repository layout
+
+| Entry point | Responsibility |
+| --- | --- |
+| [src/pages/](src/pages/) and [src/pages/docs/](src/pages/docs/) | Astro routes and static API reference pages |
+| [src/layouts/](src/layouts/), [src/components/](src/components/) and [src/styles/](src/styles/) | Layouts, navigation, shared components and styles |
+| [src/config/](src/config/) | Site information in `site.ts`, product descriptions in `services.ts` and API content in `docs.json` |
+| [src/scripts/](src/scripts/) | Documentation search, Markdown export and live token tests |
+| [public/](public/), [scripts/](scripts/) and [docker/nginx.conf](docker/nginx.conf) | Static assets, build and deployment scripts, and container routing |
 
 ## Local development
 
@@ -97,7 +107,7 @@ docker build -t wx-component-pro-public \
 docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```
 
-The image serves `dist/` with Nginx on port 80 and returns the 404 page for unknown paths. The config is `docker/nginx.conf`. Set `API_UPSTREAM` when running the image to point the site settings proxy at the backend. It defaults to `http://server:8080`.
+The image serves `dist/` with Nginx on port 80 and returns the 404 page for unknown paths. The config is `docker/nginx.conf`. Set `API_UPSTREAM` when running the image to point the site settings and token test proxies at the backend. It defaults to `http://server:8080`.
 
 Pass `SITE_NAME`, `SITE_OPERATOR`, `SITE_ICP`, `SITE_POLICE`, `SITE_EMAIL`, `SITE_WECHAT`, `SITE_QQ` and `SITE_REQUIRE_CONFIG` with `--build-arg`. The `.dockerignore` excludes `.env*`. These variables take effect at build time and require an image rebuild to change. To include a QQ button icon, put `qq-icon.png` in the build context's `.site-assets/` directory. By default, the static name is "微信第三方平台" and the registration and contact fields are empty. A live site must show its ICP registration number. The workspace `docker-compose.yml` uses this image.
 
@@ -112,6 +122,13 @@ root /web/deploy/wx-component-pro-public;   # same as the static directory you d
 location = /api/public/v1/site {
     proxy_set_header Cookie "";
     proxy_pass http://wx_component_pro;    # your backend upstream
+}
+
+location = /api/v1/integration/authorizer-access-token {
+    proxy_set_header Cookie "";
+    proxy_cache off;
+    add_header Cache-Control "no-store" always;
+    proxy_pass http://wx_component_pro;
 }
 
 location / {
@@ -132,15 +149,21 @@ location /_astro/ {
 
 The complete server block (certificates, HTTPS) is in section 6.1 of the workspace [`docs/deployment.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/deployment.md).
 
+## API documentation
+
+The `/docs/` section covers access keys, signatures and the token endpoint at `/docs/api/authorizer-access-token/`. Edit [src/config/docs.json](src/config/docs.json) and rebuild to update the reference and examples.
+
+Live tests require HTTPS or localhost and use real WeChat accounts. Use a short-lived test key. The browser signs requests locally and sends neither cookies nor the AccessSecret. Development proxies the token endpoint to port 8080.
+
 ## Quality gate
 
-All three checks must pass before committing:
+Run these checks before committing.
 
 ```bash
-npm run typecheck && npm run lint && npm run build
+npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-`typecheck` must report 0 errors, 0 warnings and 0 hints. There is no pure logic that needs unit tests yet, so there is no `test` script. The contribution process is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+`typecheck` must report 0 errors, 0 warnings and 0 hints. Tests cover request signing, API calls and copying documentation. The contribution process is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 
