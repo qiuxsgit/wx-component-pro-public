@@ -144,4 +144,4 @@ npm run typecheck && npm run lint && npm run build
 
 ## License
 
-[GPL-3.0](LICENSE)
+[AGPL-3.0-only](LICENSE)
