@@ -14,7 +14,8 @@ ARG SITE_EMAIL
 ARG SITE_WECHAT
 ARG SITE_QQ
 ARG SITE_REQUIRE_CONFIG
-RUN npm run build
+# Astro 原样复制 public/ 的文件权限。CI 检出为 0640 时，Nginx 工作进程无法读取。
+RUN npm run build && chmod -R a+rX dist
 
 FROM nginx:1.27-alpine
 ENV API_UPSTREAM=http://server:8080
