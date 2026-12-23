@@ -13,7 +13,8 @@
     "preview": "astro preview",
     "typecheck": "astro check",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:dist": "node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

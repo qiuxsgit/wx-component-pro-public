@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import GuideLinks from '@/components/GuideLinks.astro'
+import StartSection from '@/components/StartSection.astro'
+import Mark from '@/components/Mark.astro'
+import docs from '@/config/docs.json'
+
+const links = [
+  ...docs.pages.map(page => ({ title: page.title, href: page.path, summary: page.description })),
+  { title: '在线调试', href: '/docs/api/authorizer-access-token/#test', summary: '进入令牌接口的测试表单，验证签名与账号授权。' },
+  { title: '开放能力', href: '/products/open-platform/', summary: '了解令牌、事件转发和微信内网页接入的区别。' },
+]
+---
+<BaseLayout title="开发者中心" description="查看微信账号令牌接入指南、访问密钥、请求签名、多语言示例与在线调试。">
+  <section class="site-wrap guide-page">
+    <div class="product-tag"><Mark path="m7 7-5 5 5 5m10-10 5 5-5 5m-4-14-3 18" />开发者中心</div>
+    <h1>接入微信账号令牌</h1>
+    <p>先在微信工作台创建访问密钥，再由业务服务端签名发起请求。公众号网页授权和 JS-SDK 使用独立的接入密钥，请从微信工作台进入对应账号的公众号工作台查看文档。</p>
+    <GuideLinks links={links} />
+  </section>
+  <StartSection />
+</BaseLayout>

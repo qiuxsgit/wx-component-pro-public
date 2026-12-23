@@ -1,48 +1,133 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import ProductIllustration from '@/components/ProductIllustration.astro'
-import { services } from '@/config/services'
-import { SITE } from '@/config/site'
+import CustomerCases from '@/components/CustomerCases.astro'
+import Mark from '@/components/Mark.astro'
+import RegisterLink from '@/components/RegisterLink.astro'
+import StartSection from '@/components/StartSection.astro'
+import { products, ai } from '@/config/products'
 ---
 
 <BaseLayout>
   <section class="hero">
-    <div class="site-wrap hero-inner">
+    <svg class="hero-sky" viewBox="0 0 1600 680" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="horizon" x2="0" y2="1">
+          <stop stop-color="var(--color-action-light)" stop-opacity=".24" />
+          <stop offset="1" stop-color="var(--color-hero-blue)" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#horizon)">
+        <path opacity=".6" d="M-70 15Q80 86 269 263T700 438H-70Z"/>
+        <path d="M1620 14C1300 288 1022 88 604 451H1620Z"/>
+        <path stroke="var(--color-bg)" stroke-opacity=".7" d="M-50 90Q90 114 296 268T800 518H-50Z M1630 112Q1390 99 1100 333T600 471H1630Z"/>
+        <path d="M-50 188C70 265 211 160 580 462H-50ZM1630 170C1330 360 1265 153 800 490H1630Z"/>
+      </g>
+    </svg>
+    <div class="site-wrap">
+      <h1>一个工作台，<span>管好公众号和小程序</span></h1>
+      <p>用 AI 写图文、做配图，安排公众号群发，和团队一起跟进小程序审核与发布。</p>
+      <div class="site-actions">
+        <RegisterLink />
+        <a href="/#cases" class="site-link" data-case-link hidden>查看客户案例<Mark path="M5 19 19 5H6m13 0v13" /></a>
+      </div>
+    </div>
+    <ProductIllustration />
+  </section>
+  <nav class="site-wrap product-list" aria-label="产品介绍">
+    {products.map(product => (
+      <a href={`/products/${product.slug}/`}>
+        <Mark path={product.icon} />
+        <div>
+          <strong>{product.title}<Mark path="M5 19 19 5H6m13 0v13" /></strong>
+          <p>{product.summary}</p>
+        </div>
+      </a>
+    ))}
+  </nav>
+  <section class="ai-feature">
+    <div class="site-wrap detail-row">
       <div>
-        <p class="hero-label" data-site-name>{SITE.name}</p>
-        <h1>公众号与小程序<span>集中管理</span></h1>
-        <p class="hero-description">授权托管、小程序代码发布与微信消息转发，让你的业务系统更轻松地接入微信。</p>
+        <div class="product-tag"><Mark path={ai.icon} />AI 创作</div>
+        <h2>从一份风味笔记，<br />写出一篇新品推文</h2>
+        <p>把新品介绍和门店照片放进项目。写作助手可以根据你选定的资料起草图文，配图和排版由你逐一确认。</p>
         <div class="site-actions">
-          <a class="site-button" href="/services/">了解产品服务</a>
-          <a class="site-link" href="/contact/">联系我们 <span aria-hidden="true">›</span></a>
+          <a class="site-button" href="/ai/">了解 AI 创作 <Mark path="M4 12h16m-7-7 7 7-7 7" /></a>
+          <a class="site-link" href="/products/official-account/">查看发布流程 <Mark path="M4 12h16m-7-7 7 7-7 7" /></a>
         </div>
       </div>
-      <ProductIllustration />
+      <div class="ai-scene">
+        <div class="ai-back">
+          <b>冬季新品&emsp;/&emsp;风味笔记</b>
+          <img src="/images/store.jpg" alt="门店招牌" width="640" height="380" loading="lazy" />
+        </div>
+        <div class="ai-paper">
+          <span><Mark path={ai.icon} />写作助手 · 图文初稿</span>
+          <h3>{ai.scene.title}</h3>
+          <img src="/images/cup.jpg" alt="窗边的一杯拿铁" width="640" height="380" loading="lazy" />
+          <p>清晨九点，街角的小店刚刚亮灯。推开门，先闻到一阵烤榛子的香气。</p>
+        </div>
+      </div>
     </div>
   </section>
-
-  <section class="site-wrap site-section" aria-labelledby="services-heading">
-    <div class="section-title">
-      <div><h2 id="services-heading">产品服务</h2><p>从账号授权到版本发布与消息接收。</p></div>
-      <a class="site-link" href="/services/">查看全部服务 <span aria-hidden="true">›</span></a>
-    </div>
-    <div class="site-grid">
-      {services.map(service => (
-        <article class="site-card">
-          <span class="site-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={service.icon} /></svg></span>
-          <h3>{service.title}</h3>
-          <p>{service.summary}</p>
-          <a class="site-link card-link" href={`/services/#${service.id}`}>{service.title}详情 <span aria-hidden="true">›</span></a>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section class="site-cta">
-    <div class="site-wrap">
-      <h2>准备接入微信？</h2>
-      <p>告诉我们你在运营的账号，以及希望接入的能力。</p>
-      <a class="site-button" href="/contact/">联系我们</a>
-    </div>
-  </section>
+  <CustomerCases />
+  <StartSection />
 </BaseLayout>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden; text-align: center;
+    padding: clamp(54px,5.6vw,90px) 0 24px;
+    background: linear-gradient(var(--color-bg) 2%,var(--color-hero-sky) 34%,var(--color-hero-blue) 68%,var(--color-bg));
+  }
+  .hero-sky { position: absolute; z-index: -1; width: 100%; height: 85%; inset: 15% 0 0; pointer-events: none; }
+  .hero h1 { font-size: clamp(40px,4.5vw,76px); letter-spacing: -.055em; line-height: 1.23; }
+  .hero h1 span { color: var(--color-accent); }
+  .hero p { max-width: 94%; margin: 20px auto 0; color: var(--color-muted); font-size: clamp(16px,1.26vw,20px); line-height: 1.9; text-wrap: balance; }
+  .hero .site-actions { justify-content: center; }
+  .hero :global(.site-button) {
+    background: linear-gradient(150deg,var(--color-action-light),var(--color-action));
+    box-shadow: 0 6px 15px color-mix(in srgb,var(--color-action) 20%,transparent);
+  }
+  .hero :global(.site-button:hover) { background: var(--color-action); }
+  .product-list { display: grid; grid-template-columns: repeat(4,1fr); border-block: 1px solid var(--color-border); padding-block: 38px; }
+  .product-list a { display: flex; align-items: flex-start; gap: clamp(10px,1.15vw,16px); min-width: 0; }
+  .product-list a + a { border-left: 1px solid var(--color-border); padding-left: min(2.6vw,40px); }
+  .product-list a:hover, .product-list a > :global(svg) { color: var(--color-accent); }
+  .product-list a > :global(svg) { font-size: 20px; }
+  .product-list strong { display: flex; gap: .7em; align-items: center; font-size: clamp(17px,1.35vw,20px); font-weight: 610; }
+  .product-list strong :global(svg) { opacity: 0; font-size: 13px; }
+  .product-list a:is(:hover,:focus-visible) :global(svg) { opacity: 1; }
+  .product-list p { color: var(--color-muted); margin-top: 7px; font-size: 14px; }
+  .ai-feature { background: linear-gradient(156deg,var(--color-bg) 15%,var(--color-hero) 83%); border-bottom: 1px solid var(--color-border); }
+  .ai-feature h2 { font-size: clamp(34px,3vw,50px); }
+  .ai-scene { position: relative; isolation: isolate; padding: 11% 4% 4% 25%; border-radius: 23px; overflow: hidden; background: linear-gradient(135deg,var(--color-blue-soft),var(--color-ai-paper)); font-size: clamp(12px,1vw,16px); }
+  .ai-back, .ai-paper { background: var(--color-bg); border-radius: 14px; box-shadow: 0 12px 32px color-mix(in srgb,var(--color-action) 13%,transparent); }
+  .ai-back { position: absolute; width: 55%; top: 11%; left: 8%; transform: rotate(-6deg); padding: .8em; z-index: -1; }
+  .ai-back b { display: block; padding: .1em .4em .7em; font-size: .88em; color: var(--color-muted); }
+  .ai-scene img { width: 100%; height: auto; aspect-ratio: 1.28; object-fit: cover; border-radius: 7px; }
+  .ai-paper { padding: 1.4em; width: 88%; margin: 0 0 -10% auto; }
+  .ai-paper h3 { font-size: 1.4em; line-height: 1.5; margin: .6em 0 .7em; }
+  .ai-paper span { display: flex; align-items: center; gap: .5em; font-size: .92em; color: var(--color-accent); font-weight: 590; }
+  .ai-paper img { aspect-ratio: 2.08; }
+  .ai-paper p { font-size: 1em; line-height: 1.75; margin: 1em 0 1.8em; }
+  @media(max-width:1110px) {
+    .product-list a + a { padding-left: 1.4vw; }
+    .product-list p { font-size: 13px; }
+  }
+  @media(max-width:960px) {
+    .product-list { grid-template-columns: 1fr 1fr; row-gap: 24px; }
+    .product-list a:nth-child(3) { border-left: 0; padding-left: 0; }
+  }
+  @media(max-width:730px) {
+    .hero { padding-top: 48px; }
+    .hero h1 { font-size: clamp(31px,8.7vw,50px); }
+    .hero h1 span { display: block; }
+    .hero p { font-size: 15px; max-width: 30em; }
+    .product-list { padding-block: 26px; gap: 22px 10px; }
+    .product-list a, .product-list a + a { display: block; padding: 0; border: 0; }
+    .product-list strong { font-size: 16px; margin-top: 7px; }
+    .product-list p { font-size: 12px; }
+    .ai-scene { font-size: clamp(10px,2.7vw,16px); }
+  }
+</style>

@@ -8,7 +8,7 @@ This repository is a submodule of [wx-component-pro](https://gitee.com/qiuxsgit/
 
 Astro 6 · TypeScript · Tailwind CSS 4
 
-The pages are home, services, API documentation with live testing, about, contact and 404. The site reads public site settings and masked Workbench session data. The WeChat Workbench handles sign-in. The site only describes capabilities the server has already implemented, as listed in the workspace's [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md).
+The site covers official accounts, mini programs, teams, integration and AI writing, with a developer center and API reference. The site reads public site settings and masked Workbench session data. The WeChat Workbench handles sign-in. The site only describes capabilities the server has already implemented, as listed in the workspace's [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md).
 
 ## Repository layout
 
@@ -16,7 +16,7 @@ The pages are home, services, API documentation with live testing, about, contac
 | --- | --- |
 | [src/pages/](src/pages/) and [src/pages/docs/](src/pages/docs/) | Astro routes and static API reference pages |
 | [src/layouts/](src/layouts/), [src/components/](src/components/) and [src/styles/](src/styles/) | Layouts, navigation, shared components and styles |
-| [src/config/](src/config/) | Site information in `site.ts`, product descriptions in `services.ts` and API content in `docs.json` |
+| [src/config/](src/config/) | Site information in `site.ts`, product descriptions in `products.ts` and legacy links in `services.ts` and API content in `docs.json` |
 | [src/scripts/](src/scripts/) | Documentation search, Markdown export and live token tests |
 | [public/](public/), [scripts/](scripts/) and [docker/nginx.conf](docker/nginx.conf) | Static assets, build and deployment scripts, and container routing |
 
@@ -31,7 +31,9 @@ npm run dev      # http://localhost:4321
 Use `npm run dev` to work on the pages. Use these commands to preview the static build.
 
 ```bash
+npm run test
 npm run build
+npm run test:dist
 npm run preview
 ```
 
@@ -43,6 +45,7 @@ The static site name, operator, contact details and registration numbers come fr
 |----------|------------------|------------|
 | `SITE_NAME` | static site name when the platform name is unavailable | shows "微信第三方平台" |
 | `SITE_OPERATOR` | footer copyright line | uses the displayed site name |
+| `SITE_PUBLIC_URL` | Public HTTPS origin for the mandatory registration check in strict builds | local builds use static values |
 | `SITE_ICP` | footer, linked to the MIIT registration lookup `https://beian.miit.gov.cn/` | not rendered |
 | `SITE_POLICE` | footer, public security registration number | not rendered |
 | `SITE_EMAIL` | contact page, email card | not rendered |
@@ -54,7 +57,9 @@ When all three contact fields are empty, the contact page shows only its title, 
 
 Set the platform name, PNG icon and WeChat Workbench URL under Platform Settings → Public Site Settings in the admin console. The public site reads the same-origin `/api/public/v1/site` endpoint on each visit or refresh. Refresh the site after saving to see the new branding. An empty Workbench URL hides the link.
 
-**Websites in mainland China must show their ICP registration number in the footer.** Fill in `SITE_ICP` before going live; the number must match the domain the site is served on.
+Manage published mini program examples and site registrations in the admin Public Site settings. Uploads go directly to GFS. Screenshots support JPEG, PNG and WebP. Registration icons and mini program codes support JPEG and PNG. The size limit is 512 KB per image. New examples are hidden until published. The home page requests `/api/public/v1/site?include=cases`.
+
+Both registration links are editable and have defaults. In strict builds, set `SITE_PUBLIC_URL` to the official HTTPS origin to check the live configuration before publishing and retain a snapshot for first paint. If supplied, `SITE_ICP` must match the live number. Without that origin, strict builds stop. For local previews, run a regular build with static values. Verify the displayed values and both destinations on the target domain. Runtime changes take effect on refresh.
 
 When a platform icon is unavailable or fails to load, the site and browser tab use the built-in [`public/favicon.svg`](public/favicon.svg). The iOS home screen uses the PNG version of the same artwork, [`public/open-source-touch-icon.png`](public/open-source-touch-icon.png).
 
@@ -78,6 +83,7 @@ Put the contents of `dist/` in the Nginx root and configure it as shown below. M
 The script runs `npm ci` → `npm run build` → writes `dist/version.json` → rsyncs `dist/` to the static directory on each target host. It needs Node 24+, `rsync` and passwordless ssh to the targets.
 
 ```bash
+SITE_PUBLIC_URL=https://www.example.com \
 wxc_public_host=root@nginx1 \
 wxc_public_path=/web/deploy/wx-component-pro-public \
 bash scripts/deploy.sh
@@ -90,7 +96,7 @@ bash scripts/deploy.sh
 | `SSH_OPTS` | Optional. Extra ssh options, default `-o BatchMode=yes` |
 | `BUILD_NUMBER` | Optional. Build number written to `version.json` |
 
-This route requires `SITE_NAME`, `SITE_OPERATOR`, `SITE_EMAIL`, `SITE_WECHAT`, `SITE_QQ`, `SITE_ICP` and `qq-icon.png`. The build fails and lists any missing values or files. Provide the variables through `.env.local` or the process environment.
+This route requires `SITE_NAME`, `SITE_OPERATOR`, `SITE_EMAIL`, `SITE_WECHAT`, `SITE_QQ`, `qq-icon.png` and a valid ICP number from `SITE_PUBLIC_URL`. The build fails and lists any missing values or files. Provide the variables through `.env.local` or the process environment.
 
 > **[Important] The sync uses `--delete`**: keep nothing but this site's output under `wxc_public_path`, or it will be removed. If the admin console is on the same host, give it a different directory so the two do not overwrite each other. The sync runs in two passes (upload first, delete old files second), and at the end it checks on the target that every `_astro/` asset referenced by index.html exists.
 >
@@ -109,7 +115,7 @@ docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 
 The image serves `dist/` with Nginx on port 80 and returns the 404 page for unknown paths. The config is `docker/nginx.conf`. Set `API_UPSTREAM` when running the image to point the site settings and token test proxies at the backend. It defaults to `http://server:8080`.
 
-Pass `SITE_NAME`, `SITE_OPERATOR`, `SITE_ICP`, `SITE_POLICE`, `SITE_EMAIL`, `SITE_WECHAT`, `SITE_QQ` and `SITE_REQUIRE_CONFIG` with `--build-arg`. The `.dockerignore` excludes `.env*`. These variables take effect at build time and require an image rebuild to change. To include a QQ button icon, put `qq-icon.png` in the build context's `.site-assets/` directory. By default, the static name is "微信第三方平台" and the registration and contact fields are empty. A live site must show its ICP registration number. The workspace `docker-compose.yml` uses this image.
+Pass `SITE_NAME`, `SITE_OPERATOR`, `SITE_PUBLIC_URL`, `SITE_ICP`, `SITE_POLICE`, `SITE_EMAIL`, `SITE_WECHAT`, `SITE_QQ` and `SITE_REQUIRE_CONFIG` with `--build-arg`. The `.dockerignore` excludes `.env*`. These variables take effect at build time and require an image rebuild to change. To include a QQ button icon, put `qq-icon.png` in the build context's `.site-assets/` directory. By default, the static name is "微信第三方平台" and the registration and contact fields are empty. A live site must show its ICP registration number. The workspace `docker-compose.yml` uses this image.
 
 ## Nginx
 

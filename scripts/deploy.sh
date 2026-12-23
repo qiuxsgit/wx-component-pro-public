@@ -9,6 +9,8 @@
 #   wxc_public_host   ssh 目标，逗号分隔；如 "root@nginx1"
 #   wxc_public_path   每台机上的静态目录绝对路径；如 "/web/deploy/wx-component-pro-public"
 #
+#   SITE_PUBLIC_URL   官网 HTTPS 根地址，构建时核对备案，也可写入 .env.local
+#
 # 可选：
 #   SSH_OPTS         附加 ssh 参数；缺省 "-o BatchMode=yes"
 #   BUILD_NUMBER     CI 构建号，写进 version.json
@@ -59,6 +61,7 @@ build() {
   log "--- build ---"
   # build 脚本里带了 astro check，类型不过这一步就失败。
   SITE_REQUIRE_CONFIG=1 npm run build
+  npm run test:dist
 
   [[ -f "$DIST_DIR/index.html" ]] || die "构建没有产出 $DIST_DIR/index.html"
   log "built $(find "$DIST_DIR" -type f | wc -l | xargs) files into dist/"

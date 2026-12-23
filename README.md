@@ -8,7 +8,7 @@
 
 Astro 6 · TypeScript · Tailwind CSS 4
 
-页面有首页、产品服务、接口文档与在线测试、关于、联系和 404。站点读取官网配置及脱敏的工作台会话状态，登录由微信工作台处理。页面上只写服务端已经实现的能力，以工作区的 [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md) 为准，不放「即将上线」之类的占位。
+提供公众号运营、小程序管理、团队协作、开放能力和 AI 创作介绍，以及开发者中心、接口文档与在线测试、关于、联系和 404。站点读取官网配置及脱敏的工作台会话状态，登录由微信工作台处理。页面上只写服务端已经实现的能力，以工作区的 [`docs/capability-inventory.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/capability-inventory.md) 为准，不放「即将上线」之类的占位。
 
 ## 目录结构
 
@@ -16,8 +16,8 @@ Astro 6 · TypeScript · Tailwind CSS 4
 | --- | --- |
 | [src/pages/](src/pages/) 与 [src/pages/docs/](src/pages/docs/) | Astro 页面路由、接口文档静态页面 |
 | [src/layouts/](src/layouts/)、[src/components/](src/components/) 与 [src/styles/](src/styles/) | 页面布局、导航、公共组件与样式 |
-| [src/config/](src/config/) | `site.ts` 读取站点资料，`services.ts` 定义产品服务，`docs.json` 提供接口文档内容 |
-| [src/scripts/](src/scripts/) | 文档搜索、Markdown 复制与令牌接口在线测试 |
+| [src/config/](src/config/) | `site.ts` 读取站点资料，`products.ts` 定义四个产品页与 AI 创作，`services.ts` 保持旧服务锚点，`docs.json` 提供接口文档内容 |
+| [src/scripts/](src/scripts/) | 品牌与登录入口、备案、客户案例、环形图集、文档搜索、Markdown 复制与令牌接口在线测试 |
 | [public/](public/)、[scripts/](scripts/) 与 [docker/nginx.conf](docker/nginx.conf) | 静态资源、构建与部署脚本、容器路由 |
 
 ## 本地开发
@@ -31,30 +31,39 @@ npm run dev      # http://localhost:4321
 `npm run dev` 用来开发页面结构。查看构建后的静态页面可运行以下命令。
 
 ```bash
+npm run test
 npm run build
+npm run test:dist  # 核对 15 个静态页面及站内链接
 npm run preview
 ```
 
 ## 站点资料
 
-静态站名、运营主体、联系方式和备案号由 `src/config/site.ts` 从环境变量读取。本地把变量写进 `.env.local`（模板为 [`.env.example`](.env.example)），`npm run build` 会读取它。已存在的进程环境变量优先。
+静态站名、运营主体、联系方式和首屏备案值由 `src/config/site.ts` 从环境变量读取。本地把变量写进 `.env.local`（模板为 [`.env.example`](.env.example)），`npm run build` 会读取它。已存在的进程环境变量优先。
 
 | 变量 | 用在哪里 | 留空时 |
 |------|----------|--------|
 | `SITE_NAME` | 平台名称未配置或加载失败时的静态站名 | 显示「微信第三方平台」 |
 | `SITE_OPERATOR` | 页脚版权行 | 使用当前显示的站名 |
-| `SITE_ICP` | 页脚，链接到工信部备案查询 `https://beian.miit.gov.cn/` | 不渲染 |
+| `SITE_PUBLIC_URL` | 严格构建时填写当前站点的 HTTPS 根地址，用于核对实际备案 | 严格构建失败，普通构建使用下列静态值 |
+| `SITE_ICP` | 首屏 ICP 备案号，默认链接到工信部备案查询 `https://beian.miit.gov.cn/` | 使用已核对的接口值 |
 | `SITE_POLICE` | 页脚，公安备案号 | 不渲染 |
 | `SITE_EMAIL` | 联系页，邮箱卡片 | 不渲染 |
 | `SITE_WECHAT` | 联系页，微信卡片 | 不渲染 |
 | `SITE_QQ` | 联系页，QQ 卡片 | 不渲染 |
 | `SITE_ASSET_DIR` | 联系页 QQ 按钮图标所在目录 | 用 `.site-assets/` |
 
-三个联系方式都为空时，联系页只剩标题，不显示引导语和卡片。
+未配置的联系渠道自动隐藏。已配置的微信公众号可在联系页和页脚展示。
 
 在管理端「平台设置 → 官网设置」填写平台名称、上传 PNG 图标并设置微信工作台地址。官网在打开或刷新时通过同源 `/api/public/v1/site` 读取配置。保存后刷新页面即可应用最新品牌，工作台地址留空时隐藏入口。两站使用同一主域下的 HTTPS 子域时，在管理端「平台设置 → 系统设置 → 官网来源」填写官网根地址，允许官网查询工作台登录状态。开发服务器将官网设置接口代理到 `http://127.0.0.1:8080`。
 
-**境内网站必须在页脚展示 ICP 备案号**，上线前一定要填 `SITE_ICP`，备案号要与正式访问的域名匹配。
+### 客户案例与备案
+
+1. 先由流水线执行服务端增量、发布新版服务和管理端。需要上传图片时，先在系统设置配置 GFS 和官网来源。管理员浏览器直传，访客从 GFS 读图。更换来源后需重新上传相关图片。
+2. 在「官网设置 → 客户案例」录入名称、简介和至少一张截图。可选填标签和小程序码。图片不超过 512 KB，支持 PNG、JPEG，截图另支持 WebP。拖拽截图调整封面次序，拖拽列表行控制展示次序。新建后预览并上架。首页从 `/api/public/v1/site?include=cases` 加载可用图片，无案例时隐藏区块和导航入口。站点包不含客户数据。
+3. 在「网站备案」保存当前域名的完整 ICP 号。公安备案号和官方图标成组设置。两个查询地址自动填入、可独立修改或恢复默认。新设置在公开站刷新后生效，无需重新构建。
+4. 正式构建必须设置 `SITE_PUBLIC_URL`，例如 `https://www.example.com`。构建节点读取该域名同源的 `/api/public/v1/site`，校验 ICP、查询链接和可选的 `SITE_ICP` 一致性。失败即停止。成功后将已核对的编号及链接用于首屏和接口故障时的静态保障，图片签名地址不进入构建产物。
+5. 本地或首次引导时，可用普通 `npm run build` 和静态 `SITE_ICP`、`SITE_POLICE` 查看页面。正式发布须先接通官网同源配置接口。发布前核对目标域名的公开接口、首页和文档页，分别点击编号确认跳转正确。若更换备案信息，下次发布前同步核对静态保障值。
 
 未配置平台图标或图片加载失败时，品牌位置和浏览器标签使用仓库自带的 [`public/favicon.svg`](public/favicon.svg)。iOS 主屏使用同一图案的 [`public/open-source-touch-icon.png`](public/open-source-touch-icon.png)。
 
@@ -75,9 +84,10 @@ npm run build    # 读取 .env.local，执行 astro check 与 astro build，产�
 
 **2. 用 `scripts/deploy.sh` 构建并同步到目标机**
 
-脚本依次执行 `npm ci` → `npm run build` → 写入 `dist/version.json` → 把 `dist/` rsync 到每台目标机的静态目录。需要 Node 24+、`rsync` 和到目标机的免密 ssh。
+脚本依次执行 `npm ci` → `npm run build` → `npm run test:dist` → 写入 `dist/version.json` → 把 `dist/` rsync 到每台目标机的静态目录。需要 Node 24+、`rsync` 和到目标机的免密 ssh。
 
 ```bash
+SITE_PUBLIC_URL=https://www.example.com \
 wxc_public_host=root@nginx1 \
 wxc_public_path=/web/deploy/wx-component-pro-public \
 bash scripts/deploy.sh
@@ -90,7 +100,7 @@ bash scripts/deploy.sh
 | `SSH_OPTS` | 可选。附加 ssh 参数，默认 `-o BatchMode=yes` |
 | `BUILD_NUMBER` | 可选。写进 `version.json` 的构建号 |
 
-这条路径要求 `SITE_NAME`、`SITE_OPERATOR`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_ICP` 六个变量和 `qq-icon.png`。构建缺少资料时会列出缺项。变量可通过 `.env.local` 或进程环境提供。
+这条路径要求 `SITE_NAME`、`SITE_OPERATOR`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ` 和 `qq-icon.png`，并通过 `SITE_PUBLIC_URL` 获取有效 ICP。单独提供旧的 `SITE_ICP` 无法完成正式构建。构建缺少资料时会列出缺项。变量可通过 `.env.local` 或进程环境提供。
 
 > **[重要] 同步带 `--delete`**：`wxc_public_path` 下除本站产物外不要放别的东西，会被清掉。管理端若在同一台机上，用另一个目录，两者互不覆盖。同步分两趟（先只上传、后才删旧），结束时会在目标机上校验 index.html 引用的每个 `_astro/` 资源都真的存在。
 >
@@ -109,7 +119,7 @@ docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 
 镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。启动时通过 `API_UPSTREAM` 指定官网设置与令牌测试接口的服务端地址，默认 `http://server:8080`。
 
-通过 `--build-arg` 传入 `SITE_NAME`、`SITE_OPERATOR`、`SITE_ICP`、`SITE_POLICE`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_REQUIRE_CONFIG`。`.dockerignore` 排除 `.env*`。这些变量在构建期生效，修改后需重建镜像。如需 QQ 按钮图标，将 `qq-icon.png` 放在构建上下文的 `.site-assets/`。使用默认构建参数时，静态站名为「微信第三方平台」，备案号和联系方式为空。正式上线的站点必须展示 ICP 备案号。工作区根目录的 `docker-compose.yml` 使用此镜像。
+通过 `--build-arg` 传入 `SITE_NAME`、`SITE_OPERATOR`、`SITE_PUBLIC_URL`、`SITE_ICP`、`SITE_POLICE`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_REQUIRE_CONFIG`。`.dockerignore` 排除 `.env*`。这些变量在构建期生效，修改后需重建镜像。如需 QQ 按钮图标，将 `qq-icon.png` 放在构建上下文的 `.site-assets/`。使用默认构建参数时，静态站名为「微信第三方平台」，备案号和联系方式为空。正式上线的站点必须展示 ICP 备案号。工作区根目录的 `docker-compose.yml` 使用此镜像。
 
 ## Nginx
 

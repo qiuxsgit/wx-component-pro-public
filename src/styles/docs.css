@@ -22,8 +22,8 @@ body:has(.docs) .site-wrap, .docs { width: min(1456px, 93%); margin-inline: auto
   article a:hover { text-decoration: underline; }
   svg { flex: none; width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
   code, pre, kbd { font-family: var(--mono); }
-  nav, aside { position: sticky; top: 62px; max-height: calc(100vh - 62px); overflow: auto; scrollbar-width: thin; }
-  nav { height: calc(100vh - 62px); padding: 34px clamp(16px,1.8vw,32px) 32px 0; border-right: 1px solid var(--line); }
+  nav, aside { position: sticky; top: 0; max-height: 100vh; overflow: auto; scrollbar-width: thin; }
+  nav { height: 100vh; padding: 34px clamp(16px,1.8vw,32px) 32px 0; border-right: 1px solid var(--line); }
   .book { font-size: 19px; font-weight: 680; }
   .book svg { color: var(--blue); width: 22px; height: 22px; }
   .book small { font: 600 12px var(--mono); color: var(--blue); background: var(--color-blue-wash); border-radius: 5px; padding: 3px 6px; }
@@ -145,8 +145,7 @@ body:has(.docs) .site-wrap, .docs { width: min(1456px, 93%); margin-inline: auto
   .docs .share span { display: none; }
 }
 @media (max-width: 800px) {
-  body:has(.docs) .site-header-inner { width: 100%; }
-  body:has(.docs) .site-wrap:not(.site-header-inner), .docs { width: calc(100% - 36px); }
+  body:has(.docs) .site-wrap, .docs { width: calc(100% - 36px); }
   .docs { display: block; }
   .docs article { padding: 22px 0; }
   .docs nav.open { top: 90px; height: calc(100vh - 90px); }

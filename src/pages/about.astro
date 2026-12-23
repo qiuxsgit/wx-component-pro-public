@@ -1,24 +1,21 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import { SITE, SITE_ICON } from '@/config/site'
+import Mark from '@/components/Mark.astro'
+import StartSection from '@/components/StartSection.astro'
+import GuideLinks from '@/components/GuideLinks.astro'
+import { SITE } from '@/config/site'
+
+const links = [
+  { title: '客户案例', href: '/#cases', summary: '查看小程序界面和使用场景。' },
+  { title: '联系我们', href: '/contact/', summary: '反馈使用问题，或咨询微信接入与商务合作。' },
+]
 ---
-
-<BaseLayout title="关于我们">
-  <section class="page-intro"><div class="site-wrap">
-    <h1>关于我们</h1>
-    <p><span data-site-name>{SITE.name}</span>协助公众号和小程序运营者及开发团队完成账号授权、版本发布与事件接入。</p>
-  </div></section>
-
-  <div class="site-wrap site-body about-grid">
-    <section class="site-card identity">
-      <h2>平台与运营主体</h2>
-      <dl>
-        <div><dt>第三方平台</dt><dd data-site-name>{SITE.name}</dd></div>
-        {SITE.operator && <div><dt>运营主体</dt><dd>{SITE.operator}</dd></div>}
-        <div><dt>服务对象</dt><dd>公众号、小程序运营者及开发团队</dd></div>
-        <div><dt>业务联系</dt><dd><a class="site-link" href="/contact/">查看联系方式 <span aria-hidden="true">›</span></a></dd></div>
-      </dl>
-    </section>
-    <div class="about-art"><img data-site-icon src={SITE_ICON} width="124" height="124" alt="" /></div>
-  </div>
+<BaseLayout title="关于我们" description="了解平台提供的公众号运营、小程序管理和微信开发接入服务，查看客户案例和联系渠道。">
+  <section class="site-wrap guide-page">
+    <div class="product-tag"><Mark path="M2 4h20v14H2zM8 21h8m-4-3v3" />关于我们</div>
+    <h1>关于<span data-site-name>{SITE.name}</span></h1>
+    <p><span data-site-name>{SITE.name}</span>{SITE.operator && <>由{SITE.operator}运营</>}，为个人和团队提供公众号运营、小程序管理以及微信开发接入工具。</p>
+    <GuideLinks links={links} />
+  </section>
+  <StartSection />
 </BaseLayout>

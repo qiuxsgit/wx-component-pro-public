@@ -149,6 +149,13 @@ function enableTester() {
   }
   el('show-samples').onclick = () => mode(false)
   el('show-test').onclick = () => mode(true)
+  function openTestLink() {
+    if (location.hash !== '#test') return
+    mode(true)
+    el('rail').scrollIntoView({ block: 'nearest' })
+  }
+  window.addEventListener('hashchange', openTestLink)
+  openTestLink()
   el('try').onclick = () => {
     mode(true)
     el('rail').scrollIntoView({ block: 'nearest' })

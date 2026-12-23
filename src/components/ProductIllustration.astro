@@ -1,29 +1,142 @@
 ---
-import { SITE_ICON } from '@/config/site'
+import Mark from '@/components/Mark.astro'
+import { SITE, SITE_ICON } from '@/config/site'
+
+const menu = [
+  ['工作台', 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z'],
+  ['公众号', 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 8h8m-8 4h8m-8 4h5'],
+  ['小程序', 'm3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5'],
+  ['项目资料库', 'M3 19V5q0-1 1-1h6l3 3h7q1 0 1 1v11q0 1-1 1H4q-1 0-1-1M8 13h8m-4-4v8'],
+  ['团队成员', 'M5 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1m1-15a3 3 0 0 1 0 6m2 3q4 1 4 6'],
+  ['访问密钥', 'm7 7-5 5 5 5m10-10 5 5-5 5m-4-14-3 18'],
+]
+const actions = [
+  ['新建图文', 'M12 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-7M9 15l1-4 9-9 3 3-9 9z'],
+  ['添加账号', 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 12h10m-5-5v10'],
+  ['新建项目', 'M3 19V5q0-1 1-1h6l3 3h7q1 0 1 1v11q0 1-1 1H4q-1 0-1-1M8 13h8m-4-4v8'],
+  ['邀请成员', 'M5 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1m1-15a3 3 0 0 1 0 6m2 3q4 1 4 6'],
+]
+const accounts = ['山野咖啡', '晴川相册', '轻简账本']
+const projects = [['cup', '冬季新品推文', '今天'], ['store', '门店故事', '昨天'], ['table', '咖啡手记', '周一']]
 ---
 
-<figure class="product-art" aria-label="管理台界面示意，包括授权账号、发布记录和回调事件">
-  <div class="product-console" aria-hidden="true">
-    <div class="console-bar">
-      <span class="console-dots"><i></i><i></i><i></i></span>
-      <img data-site-icon src={SITE_ICON} alt="" width="19" height="19" />
-      <b>平台管理台</b>
+<figure class="workbench-figure" aria-label="微信工作台示意，集中查看微信账号、版本发布入口和最近更新的项目">
+  <div class="workbench" aria-hidden="true">
+    <div class="wb-bar">
+      <img data-site-icon src={SITE_ICON} alt="" width="28" height="28" />
+      <strong data-site-name>{SITE.name}</strong>
+      <span>山野工作室&emsp;⌄</span>
+      <span class="wb-credit">✦&emsp;AI 点数</span>
+      <Mark path="M5 16h14l-1-3V9a6 6 0 0 0-12 0v4zm5 4h4" />
+      <b>林</b>
     </div>
-    <div class="console-body">
-      <div class="console-side"><b>账号总览</b><span>账号授权</span><span>小程序发布</span><span>事件流水</span></div>
-      <div class="console-main">
-        <strong>账号总览</strong>
-        <p>公众号与小程序 · 界面示意</p>
-        <div class="console-stats">
-          <div>授权账号<b>12</b></div><div>发布记录<b>06</b></div><div>今日回调<b>128</b></div>
+    <div class="wb-body">
+      <div class="wb-side">
+        {menu.map(([name, path], index) => (
+          <>
+            {index === 1 && <small>微信账号</small>}
+            {index === 4 && <small>工作空间</small>}
+            <span><Mark path={path} />{name}</span>
+          </>
+        ))}
+      </div>
+      <div class="wb-main">
+        <div class="wb-start">
+          <div class="wb-greeting"><strong>上午好，林夏</strong>12 月 23 日&emsp;星期三</div>
+          {actions.map(([name, path]) => <div class="wb-action"><Mark path={path} />{name}</div>)}
         </div>
-        <div class="console-activity">
-          <b>近期动态</b>
-          <div><span>小程序体验版</span><span>上传成功</span></div>
-          <div><span>公众号消息</span><span>已转发</span></div>
+        <div class="wb-columns">
+          <div>
+            <div class="wb-title">
+              <strong>微信账号&emsp;<small>3</small></strong>
+              <span><b>全部</b>公众号&emsp;小程序</span>
+            </div>
+            {accounts.map((name, index) => (
+              <div class="wb-account">
+                <strong>
+                  {index === 0 ? <img src="/images/cup.jpg" alt="" /> : <b>{name[0]}</b>}
+                  {name}
+                </strong>
+                <span>{index === 0 ? '公众号' : '小程序'}</span>
+                <span>已授权</span>
+                <span>{index === 0 ? '内容管理 ↗' : '版本与发布'}&emsp;概览</span>
+              </div>
+            ))}
+          </div>
+          <div class="wb-projects">
+            <strong>最近更新的项目</strong>
+            <div>
+              {projects.map(([image, name, date]) => (
+                <div><img src={`/images/${image}.jpg`} alt="" />{name}<small>{date}</small></div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-  <span class="console-status" aria-hidden="true">授权状态正常</span>
+  <figcaption>微信工作台 · 界面示意</figcaption>
 </figure>
+
+<style>
+  .workbench-figure { width: min(80%,1110px); margin: clamp(44px,4vw,70px) auto 0; }
+  figcaption { margin: 24px 0 0; font-size: 12px; letter-spacing: .06em; color: var(--color-subtle); }
+  .workbench {
+    overflow: hidden; text-align: left; user-select: none;
+    background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 1.12em;
+    box-shadow: 0 24px 58px color-mix(in srgb,var(--color-action) 11%,transparent),
+      0 0 0 .48em color-mix(in srgb,var(--color-bg) 66%,transparent), 0 0 0 .56em var(--color-bg);
+    font-size: min(1vw,14.5px); line-height: 1.45;
+  }
+  .wb-bar, .wb-side span, .wb-title, .wb-account strong, .wb-projects div div { display: flex; align-items: center; gap: .75em; }
+  .wb-bar { height: 3.8em; padding: 0 1.4em; border-bottom: 1px solid var(--color-border); }
+  .wb-bar img { width: 1.9em; height: 1.9em; border-radius: .4em; }
+  .wb-bar strong { max-width: 19em; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  .wb-bar span:first-of-type { padding-left: 1.2em; font-size: .92em; border-left: 1px solid var(--color-border); color: var(--color-muted); }
+  .wb-credit { margin-left: auto; font-size: .85em; color: var(--color-warm-fg); background: var(--color-warm); padding: .32em .8em; border-radius: 2em; }
+  .wb-bar b, .wb-account b { display: grid; place-items: center; width: 2.5em; height: 2.5em; }
+  .wb-bar b { color: var(--color-accent); background: var(--color-blue-soft); font-size: .87em; border-radius: 50%; }
+  .wb-body { display: grid; grid-template-columns: 19% minmax(0,1fr); }
+  .wb-side { padding: 1em .85em; background: var(--color-nav-bg); border-right: 1px solid var(--color-border); }
+  .wb-side small { display: block; margin: 1.7em 1em .55em; color: var(--color-subtle); }
+  .wb-side span { padding: .74em .85em; font-size: .94em; color: var(--color-muted); }
+  .wb-side span:first-child { color: var(--color-accent); background: var(--color-blue-soft); border-radius: .55em; font-weight: 600; }
+  .wb-main { padding: 1.6em; }
+  .wb-start { display: grid; grid-template-columns: 2.15fr repeat(4,1fr); gap: .68em; }
+  .wb-greeting { border-radius: .7em; padding: 1.15em 1em; background: linear-gradient(90deg,var(--color-hero-sky),transparent),url('/images/workbench.svg') right center/auto 100% no-repeat; color: var(--color-muted); font-size: .85em; }
+  .wb-greeting strong { display: block; margin-bottom: .3em; font-size: 1.52em; color: var(--color-fg); }
+  .wb-action { display: grid; place-items: center; align-content: center; gap: .5em; font-size: .91em; border: 1px solid var(--color-border); border-radius: .7em; }
+  .wb-action :global(svg) { width: 2.3em; height: 2.3em; padding: .4em; border-radius: .68em; background: var(--color-blue-wash); color: var(--color-accent); }
+  .wb-action:nth-child(3) :global(svg) { color: var(--color-green-fg); background: var(--color-green-soft); }
+  .wb-action:nth-child(4) :global(svg) { color: var(--color-purple-fg); background: var(--color-purple-soft); }
+  .wb-action:nth-child(5) :global(svg) { color: var(--color-warm-fg); background: var(--color-warm); }
+  .wb-columns { display: grid; grid-template-columns: 2.1fr 1fr; gap: 1.65em; margin-top: 1.7em; }
+  .wb-columns strong { font-size: 1.18em; font-weight: 620; }
+  .wb-columns small { color: var(--color-subtle); }
+  .wb-title { justify-content: space-between; }
+  .wb-title span { padding: .5em .85em .5em .3em; border-radius: .62em; font-size: .78em; color: var(--color-muted); background: var(--color-surface); }
+  .wb-title b { padding: .28em .7em; background: var(--color-bg); color: var(--color-fg); margin-right: .8em; border-radius: .38em; }
+  .wb-columns img, .wb-account b { width: 2.55em; height: 2.55em; border-radius: .63em; object-fit: cover; }
+  .wb-account { display: grid; grid-template-columns: 2fr .9fr 1fr 1.45fr; align-items: center; padding-block: 1.24em; font-size: .91em; }
+  .wb-account + .wb-account, .wb-projects div div + div { border-top: 1px solid var(--color-border); }
+  .wb-account strong { font-size: 1em; font-weight: 530; }
+  .wb-account b { background: var(--color-rose); color: var(--color-case-plum); }
+  .wb-account:last-child b { background: var(--color-warm); color: var(--color-warm-fg); }
+  .wb-account span:first-of-type { color: var(--color-muted); }
+  .wb-account span:nth-of-type(2) { color: var(--color-green-fg); }
+  .wb-account span:nth-of-type(2)::before { content: ''; display: inline-block; width: .46em; height: .46em; background: currentColor; border-radius: 50%; margin-right: .45em; vertical-align: middle; }
+  .wb-account span:last-child { color: var(--color-accent); text-align: right; }
+  .wb-projects > div { margin-top: 1em; border: 1px solid var(--color-border); border-radius: .8em; padding: 0 1em; }
+  .wb-projects div div { padding: .9em 0; font-size: .89em; }
+  .wb-projects small { margin-left: auto; }
+  @media (max-width:1150px) { .workbench-figure { width: 89%; } .workbench { font-size: 1.13vw; } }
+  @media (max-width:730px) {
+    .workbench-figure { width: calc(100% - 36px); margin-top: 38px; }
+    .workbench { font-size: 2.28vw; }
+    .wb-body, .wb-columns { display: block; }
+    .wb-side, .wb-projects, .wb-action:nth-child(n+4) { display: none; }
+    .wb-start { grid-template-columns: 2fr 1fr 1fr; }
+    .wb-main { padding: 1.25em; }
+    .wb-bar strong { max-width: 11em; }
+  }
+</style>

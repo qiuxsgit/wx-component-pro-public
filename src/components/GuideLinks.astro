@@ -1,0 +1,18 @@
+---
+import Mark from '@/components/Mark.astro'
+
+interface Props {
+  links: { href: string; title: string; summary: string; id?: string }[]
+}
+---
+<div class="guide-list">
+  {Astro.props.links.map(link => (
+    <a id={link.id} href={link.href} data-case-link={link.href === '/#cases' ? '' : undefined} hidden={link.href === '/#cases'}>
+      <div><strong>{link.title}</strong><small>{link.summary}</small></div>
+      <Mark path="M4 12h16m-7-7 7 7-7 7" />
+    </a>
+  ))}
+</div>
+<style>
+  .guide-list:not(:has(a:not([hidden]))) { display: none; }
+</style>

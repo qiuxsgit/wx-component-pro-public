@@ -1,0 +1,60 @@
+---
+import Mark from '@/components/Mark.astro'
+import RegisterLink from '@/components/RegisterLink.astro'
+import StartSection from '@/components/StartSection.astro'
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { products, ai, type Product } from '@/config/products'
+
+interface Props { product: Product }
+
+const { product } = Astro.props
+const { title, scene, link } = product
+const cases = link.href === '/#cases'
+const related = [...products, ai].filter(p => p.slug !== product.slug)
+---
+<BaseLayout title={title} description={product.description}>
+  <section class="detail-cover">
+    <div class="site-wrap detail-row">
+      <div>
+        <div class="product-tag"><Mark path={product.icon} />{title}</div>
+        <h1>{product.heading}</h1>
+        <p>{product.description}</p>
+        <div class="site-actions">
+          <RegisterLink />
+          <a href={link.href} class="site-link" data-case-link={cases ? '' : undefined} hidden={cases}>
+            {link.text} <Mark path="M4 12h16m-7-7 7 7-7 7" />
+          </a>
+        </div>
+      </div>
+      <figure class="product-demo">
+        <div class="demo-top">
+          <span><Mark path={product.icon} />{scene.top}</span>
+          <span class="demo-tag">{scene.tag}</span>
+        </div>
+        <div class="demo-content">
+          <div class="demo-title">
+            {product.slug === 'ai' || product.slug === 'official-account'
+              ? <img src="/images/cup.jpg" width="640" height="380" alt="新品推文封面" />
+              : <span class="site-badge"><Mark path={product.icon} /></span>}
+            <div><strong>{scene.title}</strong><small>{scene.meta}</small></div>
+          </div>
+          <dl>{scene.lines.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <figcaption>界面示意<span>{scene.action}</span></figcaption>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section class="site-wrap product-flow">
+    <h2>{product.section}</h2>
+    <ol>
+      {product.steps.map(([heading, text], index) => (
+        <li><small>0{index + 1}</small><h3>{heading}</h3><p>{text}</p></li>
+      ))}
+    </ol>
+    <p>{product.note}</p>
+    <nav aria-label="相关产品">{related.map(item => (
+      <a class="site-link" href={item.slug === 'ai' ? '/ai/' : `/products/${item.slug}/`}>{item.title} <span aria-hidden="true">›</span></a>
+    ))}</nav>
+  </section>
+  <StartSection />
+</BaseLayout>

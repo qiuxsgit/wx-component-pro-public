@@ -1,181 +1,120 @@
 ---
+import Mark from '@/components/Mark.astro'
+import { products } from '@/config/products'
 import { SITE, SITE_ICON } from '@/config/site'
+import '@/styles/navigation.css'
 
-const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
+const path = Astro.url.pathname
 const links = [
-  { href: '/', label: '首页' },
-  { href: '/services/', label: '产品服务' },
-  { href: '/about/', label: '关于我们' },
-  { href: '/contact/', label: '联系我们' },
-  { href: '/docs/', label: '接口文档' },
+  { href: '/ai/', label: 'AI 创作', icon: 'm12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z' },
+  { href: '/developers/', label: '开发者中心', icon: 'm8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18' },
+  { href: '/#cases', label: '客户案例', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
+  { href: '/about/', label: '关于我们', icon: 'M3 4h18v13H3zM12 17v4m-5 0h10' },
 ]
+function current(href: string) {
+  if (path === href) return 'page'
+  if (href === '/developers/' && path.startsWith('/docs/')) return 'location'
+  if (href === '/about/' && path === '/contact/') return 'location'
+}
 ---
 
-<header class="site-header">
-  <div class="site-wrap site-header-inner">
+<header id="top" class="site-header">
+  <nav class="site-wrap site-header-inner" aria-label="主导航">
     <a href="/" class="site-brand">
-      <img data-site-icon src={SITE_ICON} alt="" width="29" height="29" />
+      <img data-site-icon src={SITE_ICON} alt="" width="45" height="45" />
       <span data-site-name>{SITE.name}</span>
+      <small data-brand-description hidden={SITE.name === '微信第三方平台'}>微信第三方平台</small>
     </a>
-    <nav class="site-nav" aria-label="主导航">
+    <div class="site-nav">
+      <a href="/" aria-current={current('/')}>首页</a>
+      <button type="button" class="products-trigger" aria-controls="products-menu" aria-expanded="false"
+        aria-current={path.startsWith('/products/') || path === '/services/' ? 'location' : undefined}>
+        产品中心 <Mark path="m6 9 6 6 6-6" />
+      </button>
       {links.map(({ href, label }) => (
-        <a href={href} aria-current={pathname === (href.replace(/\/$/, '') || '/') || (href === '/docs/' && pathname.startsWith(href)) ? 'page' : undefined}>{label}</a>
+        <a href={href} aria-current={current(href)} data-case-link={href === '/#cases' ? '' : undefined} hidden={href === '/#cases'}>{label}</a>
       ))}
-      <a data-console-link target="_blank" rel="noopener" hidden>工作台</a>
-    </nav>
-    <div class="site-session" hidden>
-      <a class="site-session-register" target="_blank" rel="noopener">注册</a>
-      <a class="site-session-login" target="_blank" rel="noopener">登录</a>
-      <a class="site-session-account" hidden>
-        <span class="site-session-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-            <circle cx="12" cy="8" r="3.25" />
-            <path d="M5.5 19c0-2.7 2.9-5 6.5-5s6.5 2.3 6.5 5" />
-          </svg>
-        </span>
-        <span class="sr-only">账号与安全</span>
-        <span class="site-session-name" hidden></span>
-        <span class="site-session-phone"></span>
-      </a>
     </div>
-  </div>
+    <div class="site-session">
+      <a data-login target="_blank" rel="noopener" hidden>登录</a>
+      <a data-account hidden>
+        <Mark path="M15.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM5 20c0-7 14-7 14 0"/>
+        <span class="site-nickname"></span>
+        <span class="site-phone"></span>
+      </a>
+      <a class="site-button" data-register target="_blank" rel="noopener" hidden>立即注册</a>
+      <button type="button" class="products-trigger mobile-trigger" aria-label="打开主导航" aria-controls="products-menu" aria-expanded="false">
+        <Mark path="M3 6h18M3 12h18M3 18h18" />
+      </button>
+    </div>
+    <div id="products-menu" hidden>
+      {products.map(({ slug, title, summary, icon }) => (
+        <a href={`/products/${slug}/`} aria-current={current(`/products/${slug}/`)}>
+          <Mark path={icon} /><span><b>{title}</b><small>{summary}</small></span>
+        </a>
+      ))}
+      {links.map(({ href, label, icon }) => (
+        <a class="mobile-link" href={href} data-case-link={href === '/#cases' ? '' : undefined} hidden={href === '/#cases'} aria-current={current(href)}>
+          <Mark path={icon} /><b>{label}</b>
+        </a>
+      ))}
+    </div>
+  </nav>
 </header>
 
 <script>
-  const workbench = document.querySelector<HTMLAnchorElement>('[data-console-link]')
-  const session = document.querySelector<HTMLElement>('.site-session')
-  const register = session?.querySelector<HTMLAnchorElement>('.site-session-register')
-  const login = session?.querySelector<HTMLAnchorElement>('.site-session-login')
-  const account = session?.querySelector<HTMLAnchorElement>('.site-session-account')
-  const name = session?.querySelector<HTMLElement>('.site-session-name')
-  const phone = session?.querySelector<HTMLElement>('.site-session-phone')
-  const title = document.querySelector('title')
-  const favicon = document.querySelector<HTMLLinkElement>('link[rel=icon]')
-  const touchIcon = document.querySelector<HTMLLinkElement>('link[rel=apple-touch-icon]')
-  const defaultIcon = favicon?.getAttribute('href') ?? '/favicon.svg'
-  const defaultTouchIcon = touchIcon?.getAttribute('href') ?? '/open-source-touch-icon.png'
-  const siteNames = document.querySelectorAll('[data-site-name]')
-  const siteIcons = document.querySelectorAll<HTMLImageElement>('[data-site-icon]')
+  import { initSite } from '@/scripts/site'
 
-  function setBrandName(platformName: string) {
-    const brandName = platformName.trim() || document.body.dataset.defaultSiteName || ''
-    siteNames.forEach(element => { element.textContent = brandName })
-    const pageTitle = title?.dataset.pageTitle
-    document.title = pageTitle ? `${pageTitle} · ${brandName}` : brandName
+  const triggers = document.querySelectorAll<HTMLButtonElement>('.products-trigger')
+  const menu = document.getElementById('products-menu')!
+  const entries = () => [...menu.querySelectorAll('a')].filter(link => link.offsetWidth)
+  let opener: HTMLButtonElement
+
+  function showMenu(open: boolean) {
+    menu.hidden = !open
+    triggers.forEach(trigger => trigger.setAttribute('aria-expanded', String(open)))
+    if (open) entries()[0]?.focus()
   }
 
-  async function setBrandIcon(iconURL: URL | null, signal: AbortSignal) {
-    let icon = iconURL?.href
-    if (icon === favicon?.getAttribute('href')) return
-    if (icon) {
-      const image = new Image()
-      image.src = icon
-      try {
-        await image.decode()
-      } catch {
-        icon = undefined
-      }
+  triggers.forEach(trigger => {
+    trigger.onclick = () => {
+      opener = trigger
+      showMenu(menu.hidden)
     }
-    if (signal.aborted) return
-    if (favicon) {
-      favicon.type = icon ? 'image/png' : 'image/svg+xml'
-      favicon.setAttribute('href', icon ?? defaultIcon)
+    trigger.onkeydown = event => {
+      if (event.key !== 'ArrowDown') return
+      event.preventDefault()
+      opener = trigger
+      showMenu(true)
     }
-    touchIcon?.setAttribute('href', icon ?? defaultTouchIcon)
-    siteIcons.forEach(image => image.setAttribute('src', icon ?? defaultIcon))
+  })
+
+  menu.onkeydown = event => {
+    const items = entries()
+    const current = items.indexOf(document.activeElement as HTMLAnchorElement)
+    if (event.key === 'Tab' && event.shiftKey && current === 0) {
+      event.preventDefault()
+      showMenu(false)
+      opener.focus()
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const delta = event.key === 'ArrowDown' ? 1 : -1
+      items[(current + delta + items.length) % items.length].focus()
+    }
   }
 
-  function setWechat(settings: { wechat_qrcode_url?: string; wechat_name?: string; wechat_guide?: string } | null, signal: AbortSignal) {
-    const url = parseSiteURL(settings?.wechat_qrcode_url)
-    const name = settings?.wechat_name || '微信公众号'
-    const guide = settings?.wechat_guide || '微信扫码关注公众号'
-    document.querySelectorAll<HTMLElement>('[data-wechat]').forEach(block => {
-      block.hidden = true
-      if (!url) return
-      const qr = block.querySelector('img')!
-      qr.alt = name + '的公众号二维码'
-      block.querySelector('[data-wechat-name]')!.textContent = name
-      block.querySelector('[data-wechat-guide]')!.textContent = guide
-      qr.src = url.href
-      void qr.decode().then(() => {
-        if (!signal.aborted) block.hidden = false
-      }).catch(() => { /* 图片不可用时保持隐藏。 */ })
-    })
-  }
-
-  function parseSiteURL(value: unknown) {
-    const url = typeof value === 'string' ? URL.parse(value) : null
-    return url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url : null
-  }
-
-  if (workbench && session && register && login && account && name && phone) {
-    let current: AbortController | undefined
-
-    const showAccount = (masked: string, nickname = '') => {
-      name.textContent = nickname
-      name.title = nickname
-      name.hidden = !nickname
-      phone.textContent = masked
-      register.hidden = login.hidden = Boolean(masked)
-      account.hidden = !masked
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      showMenu(false)
+      opener.focus()
     }
-
-    const readSiteSettings = async (signal: AbortSignal) => {
-      const response = await fetch('/api/public/v1/site', { credentials: 'omit', cache: 'no-store', signal })
-      if (!response.ok) return null
-      const body = await response.json()
-      return body?.code === 200 ? body.data : null
-    }
-
-    const refresh = async () => {
-      current?.abort()
-      const controller = new AbortController()
-      current = controller
-      const { signal } = controller
-      const settings = await readSiteSettings(signal).catch(() => null)
-      if (signal.aborted) return
-      setBrandName(typeof settings?.platform_name === 'string' ? settings.platform_name : '')
-      setWechat(settings, signal)
-      void setBrandIcon(parseSiteURL(settings?.icon_url), signal)
-      const consoleURL = parseSiteURL(settings?.console_url)
-      workbench.hidden = session.hidden = !consoleURL
-      if (!consoleURL) {
-        showAccount('')
-        return
-      }
-      const loginHref = new URL('/login', consoleURL).href
-      if (login.href !== loginHref) {
-        showAccount('')
-        workbench.href = loginHref
-      }
-      login.href = loginHref
-      register.href = new URL('/register', consoleURL).href
-      account.href = new URL('/settings/profile', consoleURL).href
-
-      let masked = ''
-      let nickname = ''
-      try {
-        const endpoint = new URL('/api/v1/auth/site-session', consoleURL)
-        const response = await fetch(endpoint, { credentials: 'include', cache: 'no-store', signal })
-        if (response.ok) {
-          const body = await response.json()
-          const value = body?.data?.phone_masked
-          if (body?.code === 200 && typeof value === 'string' && /^1\d{2}\*{4}\d{4}$/.test(value)) {
-            masked = value
-            if (typeof body.data.nickname === 'string') nickname = body.data.nickname.trim()
-          }
-        }
-      } catch {
-        // 登录链接同时是会话状态暂时无法查询时的入口。
-      }
-      if (signal.aborted) return
-      workbench.href = masked ? consoleURL.href : loginHref
-      showAccount(masked, nickname)
-    }
-
-    void refresh()
-    window.addEventListener('focus', refresh)
-    window.addEventListener('pageshow', event => { if (event.persisted) void refresh() })
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh() })
-  }
+  })
+  document.addEventListener('focusin', event => {
+    if (!menu.hidden && !menu.contains(event.target as Node) && event.target !== opener) showMenu(false)
+  })
+  document.addEventListener('click', event => {
+    if (!menu.hidden && !(event.target as Element).closest('.products-trigger')) showMenu(false)
+  })
+  initSite()
 </script>

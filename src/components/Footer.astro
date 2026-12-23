@@ -1,28 +1,60 @@
 ---
-import WechatFollow from './WechatFollow.astro'
+import WechatFollow from '@/components/WechatFollow.astro'
+import Mark from '@/components/Mark.astro'
 import { SITE, SITE_ICON } from '@/config/site'
+import { icpURL, policeURL } from '@/scripts/site'
 
 const year = new Date().getFullYear()
+const external = 'M14 4h6v6M20 4l-9 9m-1-9H4v16h16v-6'
 ---
 
-<footer class="site-footer">
+<footer id="foot" class="site-footer">
   <div class="site-wrap">
-    <div class="footer-row footer-top">
-      <a href="/" class="site-brand">
-        <img data-site-icon src={SITE_ICON} alt="" width="25" height="25" />
-        <span data-site-name>{SITE.name}</span>
-      </a>
-      <nav class="footer-nav" aria-label="页脚导航">
-        <a href="/services/">产品服务</a>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <div class="footer-brand">
+        <a href="/" class="site-brand">
+          <img data-site-icon src={SITE_ICON} alt="" width="40" height="40" />
+          <span data-site-name>{SITE.name}</span>
+          <small data-brand-description hidden={SITE.name === '微信第三方平台'}>微信第三方平台</small>
+        </a>
+        <p>一起管理公众号和小程序</p>
+        <a class="site-link" data-register target="_blank" rel="noopener" hidden>
+          <span data-register-label>立即注册</span><Mark path="M4 12h16m-7-7 7 7-7 7" />
+        </a>
+      </div>
+      <div>
+        <strong>产品中心</strong>
+        <a href="/products/official-account/">公众号运营</a>
+        <a href="/products/mini-program/">小程序管理</a>
+        <a href="/ai/">AI 创作</a>
+        <a href="/products/team/">团队协作</a>
+      </div>
+      <div>
+        <strong>开发者中心</strong>
+        <a href="/products/open-platform/">开放能力</a>
+        <a href="/docs/">接入指南</a>
+        <a href="/docs/api/authorizer-access-token/">接口文档</a>
+        <a href="/docs/api/authorizer-access-token/#test">在线调试</a>
+      </div>
+      <div>
+        <strong>关于<span data-site-name>{SITE.name}</span></strong>
         <a href="/about/">关于我们</a>
+        <a href="/#cases" data-case-link hidden>客户案例</a>
         <a href="/contact/">联系我们</a>
-      </nav>
+        <a href="#top">回到顶部 ↑</a>
+      </div>
       <WechatFollow />
-    </div>
-    <div class="footer-row footer-bottom">
+    </nav>
+    <div class="footer-legal">
       <p>© {year} {SITE.operator || <span data-site-name>{SITE.name}</span>}</p>
-      {SITE.icp && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{SITE.icp}</a>}
-      {SITE.police && <span>{SITE.police}</span>}
+      <div>
+        <a data-icp hidden={!SITE.icp} href={SITE.icp && (SITE.icpURL || icpURL)} target="_blank" rel="noopener noreferrer" title="在新标签页打开工信部备案查询系统">
+          <span>{SITE.icp}</span><Mark path={external} />
+        </a>
+        <a data-police hidden={!SITE.police} href={SITE.police && (SITE.policeURL || policeURL)} target="_blank" rel="noopener noreferrer" title="在新标签页打开公安备案查询系统">
+          <img width="18" height="18" alt="" hidden /><span>{SITE.police}</span><Mark path={external} />
+        </a>
+      </div>
     </div>
   </div>
 </footer>

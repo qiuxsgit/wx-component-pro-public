@@ -8,10 +8,10 @@ const qqHref = `tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=${enc
 const mailSubject = encodeURIComponent('微信第三方平台业务咨询')
 ---
 
-<BaseLayout title="联系我们">
+<BaseLayout title="联系我们" description="联系平台，咨询公众号运营、小程序管理、团队协作与开发接入。">
   <section class="page-intro"><div class="site-wrap">
     <h1>联系我们</h1>
-    {(SITE.email || SITE.wechat || SITE.qq) && <p>授权托管、小程序发布或消息接入，欢迎联系我们。</p>}
+    {(SITE.email || SITE.wechat || SITE.qq) && <p>反馈工作台使用问题，或咨询微信接入与商务合作。</p>}
   </div></section>
 
   <div class="site-wrap site-body contact-body">

@@ -1,0 +1,29 @@
+// 验收 Astro 输出的静态路由和深链，不访问运行时服务。
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const pages = [
+  '/', '/products/official-account/', '/products/mini-program/',
+  '/products/team/', '/products/open-platform/', '/ai/', '/developers/',
+  '/services/', '/about/', '/contact/', '/404.html', '/docs/',
+  '/docs/access-keys/', '/docs/signature/', '/docs/api/authorizer-access-token/',
+]
+const read = path => readFileSync(join('dist', path, path.endsWith('/') ? 'index.html' : ''), 'utf8')
+const site = new Map(pages.map(path => [path, read(path)]))
+for (const [path, html] of site) {
+  assert.match(html, /<h1[\s>]/, path)
+  assert.match(html, /<footer[\s>]/, path)
+  assert.match(html, /data-register\b/, path)
+  for (const [, link] of html.matchAll(/<a\b[^>]*\bhref="((?:\/|#)[^"]*)"/g)) {
+    const { pathname, hash } = new URL(link, 'https://example.org' + path)
+    assert.ok(site.has(pathname), path + ' → ' + link)
+    if (hash) assert.ok(site.get(pathname).includes('id="' + hash.slice(1) + '"'), path + ' → ' + link)
+  }
+}
+for (const section of ['authorization', 'release', 'events']) {
+  assert.ok(site.get('/services/').includes('id="' + section + '"'), section)
+}
+assert.match(site.get('/'), /管好公众号和小程序/)
+assert.match(site.get('/developers/'), /\/docs\/api\/authorizer-access-token\/#test/)
+console.log('已核对 %d 个页面的静态入口和链接', site.size)
