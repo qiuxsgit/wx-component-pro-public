@@ -194,7 +194,8 @@ export function initSite() {
     setFilings(settings)
     if (section) {
       const { renderCases } = await import('./cases')
-      if (!signal.aborted) renderCases(section, settings.cases ?? [])
+      if (!signal.aborted) renderCases(section, settings.cases ?? [], async () =>
+        (await read<SiteSettings>(endpoint, 'omit', AbortSignal.timeout(10_000)).catch(() => null))?.cases)
     } else {
       document.querySelectorAll<HTMLElement>('[data-case-link]').forEach(link => {
         link.hidden = !settings.has_cases

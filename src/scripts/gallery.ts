@@ -1,4 +1,4 @@
-import type { PublicCase } from './cases'
+import type { PublicCase, caseImageResolver } from './cases'
 
 export function wrap(n: number, count: number) {
   return ((n % count) + count) % count
@@ -34,7 +34,8 @@ export function advance(cursor: number, speed: number, goal: number, dt: number)
   return [cursor + displacement + (k * dt - displacement) * fall, (speed - rate * k * dt) * fall]
 }
 
-export function openGallery(item: PublicCase, index: number, opener: HTMLButtonElement, showCode = false) {
+export function openGallery(item: PublicCase, index: number, opener: HTMLButtonElement,
+  resolve: ReturnType<typeof caseImageResolver>, showCode = false) {
   const gallery = document.querySelector<HTMLDialogElement>('.case-gallery')!
   const code = document.querySelector<HTMLDialogElement>('.case-code')!
   const title = gallery.querySelector('h2')!
@@ -68,9 +69,23 @@ export function openGallery(item: PublicCase, index: number, opener: HTMLButtonE
     speed = frame = 0
   }
 
+  // 滑动时环形槽位可能在请求结束前被复用。
+  async function setImage(image: HTMLImageElement, source: string) {
+    if (image.dataset.source !== source) image.removeAttribute('src')
+    image.dataset.source = source
+    const url = await resolve(index, source)
+    if (image.dataset.source !== source || !image.isConnected) return
+    if (!url) {
+      image.removeAttribute('src')
+      image.alt = '图片已更新，请刷新页面'
+    } else if (image.src !== url) image.src = url
+  }
+
   function assignImage(button: HTMLButtonElement, number: number, inRing: boolean) {
     const numberText = String(number + 1).padStart(2, '0')
-    button.querySelector('img')!.src = item.screenshots[number]
+    const image = button.querySelector('img')!
+    image.alt = ''
+    void setImage(image, item.screenshots[number])
     button.querySelector('.gallery-caption span')!.textContent = inRing
       ? numberText + ' / ' + String(count).padStart(2, '0') : numberText
     button.setAttribute('aria-label', '第 ' + (number + 1) + ' 张截图')
@@ -198,7 +213,7 @@ export function openGallery(item: PublicCase, index: number, opener: HTMLButtonE
     if (!item.qrcode_url) return
     const qr = code.querySelector('img')!
     qr.alt = item.name + '小程序码'
-    qr.src = item.qrcode_url
+    void setImage(qr, item.qrcode_url)
     code.showModal()
   }
 

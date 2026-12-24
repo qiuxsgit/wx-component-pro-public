@@ -1,3 +1,4 @@
+import { parseSiteURL } from '../config/site-url'
 import { loadImage } from './site'
 import { openGallery } from './gallery'
 
@@ -26,7 +27,34 @@ export async function loadCase(item: PublicCase, update?: (value: PublicCase) =>
   return result
 }
 
-function caseCard(item: PublicCase, index: number, show: () => void) {
+// 链接有效期 300 秒。仅在图集再次用图时刷新配置，保留当前卡片和滚动位置。
+export function caseImageResolver(items: PublicCase[], load: () => Promise<PublicCase[] | undefined>) {
+  let latest = items
+  let issued = Date.now()
+  let pending: Promise<void> | undefined
+  return async (index: number, source: string) => {
+    if (Date.now() - issued >= 240_000) {
+      pending ??= load().then(fresh => {
+        if (fresh) {
+          latest = fresh
+          issued = Date.now()
+        }
+      }).finally(() => { pending = undefined })
+      await pending
+      if (Date.now() - issued >= 300_000) return null
+    }
+    const item = items[index]
+    const fresh = latest[index]
+    if (!fresh || item.name !== fresh.name || item.description !== fresh.description) return null
+    if (fresh === item) return source
+    // loadCase 去除了不可用图片，需按最初的下标找回同一张截图。
+    const position = item.screenshots.findIndex(url => parseSiteURL(url)?.href === source)
+    const value = parseSiteURL(item.qrcode_url)?.href === source ? fresh.qrcode_url : fresh.screenshots[position]
+    return parseSiteURL(value)?.href ?? null
+  }
+}
+
+function caseCard(item: PublicCase, index: number, show: () => void, resolve: ReturnType<typeof caseImageResolver>) {
   const template = document.querySelector<HTMLTemplateElement>('#case-card')!
   const card = template.content.firstElementChild!.cloneNode(true) as HTMLElement
   card.hidden = true
@@ -49,16 +77,17 @@ function caseCard(item: PublicCase, index: number, show: () => void) {
     const count = loaded.screenshots.length + ' 张截图'
     view.setAttribute('aria-label', '查看' + item.name + '的 ' + count)
     view.querySelector('span')!.textContent = '查看 ' + count
-    view.onclick = () => openGallery(loaded, index, view)
+    view.onclick = () => openGallery(loaded, index, view, resolve)
     scan.hidden = !loaded.qrcode_url
-    scan.onclick = () => openGallery(loaded, index, scan, true)
+    scan.onclick = () => openGallery(loaded, index, scan, resolve, true)
     card.hidden = false
     show()
   })
   return card
 }
 
-export function renderCases(section: HTMLElement, items: PublicCase[]) {
+export function renderCases(section: HTMLElement, items: PublicCase[], load: () => Promise<PublicCase[] | undefined>) {
+  const resolve = caseImageResolver(items, load)
   if (document.querySelector('.case-gallery[open]')) return
   const links = document.querySelectorAll<HTMLElement>('[data-case-link]')
   section.hidden = true
@@ -72,5 +101,5 @@ export function renderCases(section: HTMLElement, items: PublicCase[]) {
       if (location.hash === '#foot') document.getElementById('foot')?.scrollIntoView()
     })
   }
-  section.querySelector('.case-grid')!.replaceChildren(...items.map((item, index) => caseCard(item, index, show)))
+  section.querySelector('.case-grid')!.replaceChildren(...items.map((item, index) => caseCard(item, index, show, resolve)))
 }
