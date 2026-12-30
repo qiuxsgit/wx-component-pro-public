@@ -34,6 +34,16 @@ const loginPath = '/docs/api/code2session/'
 for (const path of ['/developers/', '/docs/', '/docs/access-keys/', '/docs/signature/', '/docs/api/authorizer-access-token/']) {
   assert.ok(site.get(path).includes('href="' + loginPath + '"'), path)
 }
+for (const path of ['/docs/access-keys/', loginPath]) {
+  const html = site.get(path)
+  for (const text of ['权限策略', '密钥管理', 'mp:Code2Session', '目标小程序']) {
+    assert.ok(html.includes(text), path + ' 缺少 ' + text)
+  }
+  assert.doesNotMatch(html, /允许小程序登录换码/, path)
+}
+for (const path of ['/docs/access-keys/', '/docs/api/authorizer-access-token/']) {
+  assert.ok(site.get(path).includes('wechat:GetAccessToken'), path)
+}
 const loginDoc = site.get(loginPath)
 assert.ok(loginDoc.includes('id="path">/api/v1/integration/code2session</code>'))
 for (const field of ['js_code', 'data.openid', 'data.unionid', 'data.session_key', 'id="errors"', 'id="lang"', 'id="markdown"']) {
