@@ -8,6 +8,7 @@ interface SiteSettings {
   wechat_guide?: string
   wechat_qrcode_url?: string | null
   console_url?: string
+  integration_origin?: string
   icp_number?: string
   icp_url?: string
   police_number?: string
@@ -186,6 +187,12 @@ export function initSite() {
     if (signal.aborted) return
     sessionRequest?.abort()
     consoleURL = parseSiteURL(settings?.console_url)
+    const address = document.querySelector<HTMLElement>('[data-integration-address]')
+    if (address) {
+      const origin = settings?.integration_origin
+      address.querySelector('code')!.textContent = origin ?? ''
+      address.hidden = !origin
+    }
     setAccount(accountLinks(consoleURL?.href))
     void refreshSession()
     if (!settings) return

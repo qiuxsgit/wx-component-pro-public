@@ -15,7 +15,7 @@
           "title": "接入前准备",
           "list": [
             "确认目标公众号或小程序已授权给当前工作空间。",
-            "准备工作台的 HTTPS 地址，确认你有「管理访问密钥」权限。"
+            "确认你有「管理访问密钥」权限，在工作台「访问密钥」页复制服务商接口地址。"
           ]
         },
         {
@@ -288,7 +288,7 @@
     }
   ],
   "config": [
-    "CONSOLE_ORIGIN = 工作台 HTTPS 源地址，由部署环境提供。不要使用文档域名。",
+    "WXCP_API_BASE = 工作台「访问密钥」页展示的服务商接口地址，仅含 HTTPS 协议、域名和可选端口。",
     "ACCESS_KEY = 工作空间 AccessKey，ACCESS_SECRET = 仅显示一次的 AccessSecret，APPID = 密钥授权范围内的微信账号 ID。变量名可按现有项目调整。",
     "使用服务端密钥配置。不要索取真实密钥或把密钥、签名、令牌写入代码、日志、URL、前端或测试快照。测试使用示例凭据和模拟响应。"
   ],
@@ -296,7 +296,7 @@
     "method": "POST",
     "path": "/api/v1/integration/authorizer-access-token",
     "auth": "HMAC-SHA256",
-    "requestNote": "所有请求头和正文字段均为必填项。请向工作台 HTTPS 域名发送请求，路径后不加查询参数，无需登录 Cookie。正文最多 4096 字节。",
+    "requestNote": "所有请求头和正文字段均为必填项。将接口路径拼接到服务商接口地址后发送请求，路径后不加查询参数，无需登录 Cookie。正文最多 4096 字节。",
     "sample": {
       "key": "ak_example",
       "secret": "example-secret",
@@ -310,7 +310,7 @@
     "examples": {
       "cURL": [
         "curl -X POST \\",
-        "  \"${CONSOLE_ORIGIN%/}/api/v1/integration/authorizer-access-token\" \\",
+        "  \"${WXCP_API_BASE%/}/api/v1/integration/authorizer-access-token\" \\",
         "  -H \"Content-Type: application/json\" \\",
         "  -H \"X-Access-Key: $ACCESS_KEY\" \\",
         "  -H \"X-Timestamp: $TIMESTAMP\" \\",
@@ -332,7 +332,7 @@
         "    body = json.dumps({'appid': env['APPID']}, separators=(',', ':'))",
         "    raw = '\\n'.join(['POST', path, key, ts, nonce, body])",
         "    signature = hmac.digest(secret, raw.encode(), 'sha256').hex()",
-        "    req = Request(env['CONSOLE_ORIGIN'].rstrip('/') + path,",
+        "    req = Request(env['WXCP_API_BASE'].rstrip('/') + path,",
         "                  data=body.encode(), headers={",
         "        'Content-Type': 'application/json',",
         "        'X-Access-Key': key, 'X-Timestamp': ts,",
@@ -348,14 +348,14 @@
         "import { createHmac, randomBytes } from 'node:crypto'",
         "",
         "export async function getToken() {",
-        "  const { CONSOLE_ORIGIN, ACCESS_KEY, ACCESS_SECRET, APPID } = process.env",
+        "  const { WXCP_API_BASE, ACCESS_KEY, ACCESS_SECRET, APPID } = process.env",
         "  const path = '/api/v1/integration/authorizer-access-token'",
         "  const ts = String(Math.floor(Date.now() / 1000))",
         "  const nonce = randomBytes(16).toString('hex')",
         "  const body = JSON.stringify({ appid: APPID })",
         "  const raw = ['POST', path, ACCESS_KEY, ts, nonce, body].join('\\n')",
         "  const signature = createHmac('sha256', ACCESS_SECRET).update(raw).digest('hex')",
-        "  const response = await fetch(new URL(path, CONSOLE_ORIGIN), {",
+        "  const response = await fetch(new URL(path, WXCP_API_BASE), {",
         "    method: 'POST', body, redirect: 'error',",
         "    headers: {",
         "      'Content-Type': 'application/json',",
@@ -390,7 +390,7 @@
         "",
         "func GetToken(appid string) (string, error) {",
         "\tconst path = \"/api/v1/integration/authorizer-access-token\"",
-        "\torigin := strings.TrimRight(os.Getenv(\"CONSOLE_ORIGIN\"), \"/\")",
+        "\torigin := strings.TrimRight(os.Getenv(\"WXCP_API_BASE\"), \"/\")",
         "\tkey, secret := os.Getenv(\"ACCESS_KEY\"), os.Getenv(\"ACCESS_SECRET\")",
         "\tbody, err := json.Marshal(map[string]string{\"appid\": appid})",
         "\tif err != nil {",
@@ -468,7 +468,7 @@
         "",
         "    public static String getToken(String appid) throws Exception {",
         "        String path = \"/api/v1/integration/authorizer-access-token\";",
-        "        URI url = URI.create(System.getenv(\"CONSOLE_ORIGIN\")).resolve(path);",
+        "        URI url = URI.create(System.getenv(\"WXCP_API_BASE\")).resolve(path);",
         "        String key = System.getenv(\"ACCESS_KEY\");",
         "        String secret = System.getenv(\"ACCESS_SECRET\");",
         "        String body = JSON.writeValueAsString(Map.of(\"appid\", appid));",

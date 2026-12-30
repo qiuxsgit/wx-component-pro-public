@@ -42,6 +42,8 @@ describe('接口文档', () => {
     const text = markdown(docs, path, language)
     expect(text).toContain(docs.token.examples[language].join('\n'))
     expect(text.match(/## 请求示例/g)).toHaveLength(1)
+    expect(text).toContain('POST {WXCP_API_BASE}' + tokenPath)
+    if (language !== 'JSON') expect(docs.token.examples[language].join('\n')).toContain('WXCP_API_BASE')
     expect(text).toContain('X-Signature')
     expect(text).toContain(docs.token.sample.signature)
   })

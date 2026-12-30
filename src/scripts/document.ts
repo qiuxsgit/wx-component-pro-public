@@ -36,7 +36,7 @@ export function markdown({ pages, token, config }: Docs, path: string, language?
     if (s.note) blocks.push(s.note)
   }
   if (page.path !== '/docs/access-keys/') {
-    blocks.push('## 请求与鉴权', token.method + ' {CONSOLE_ORIGIN}' + token.path,
+    blocks.push('## 请求与鉴权', token.method + ' {WXCP_API_BASE}' + token.path,
       token.requestNote + ' 禁止跟随重定向。')
     if (!language) {
       const params: Section[] = pages.find(p => p.path.startsWith('/docs/api/'))!.sections
