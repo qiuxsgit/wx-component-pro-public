@@ -21,11 +21,12 @@ export function signingInput({ method, path, sample }: Docs['token']) {
 
 const tags = { cURL: 'bash', Python: 'python', 'Node.js': 'js', Go: 'go', Java: 'java', JSON: 'json' }
 
-export function markdown({ pages, token, config }: Docs, path: string, language?: Language) {
+export function markdown({ pages, token, config }: Docs, path: string, language?: Language, origin?: string) {
   const page = pages.find(p => p.path === path)!
   const list = (items: string[]) => items.map(item => '- ' + item).join('\n')
   const code = (lang: string, value: string) => ['```' + lang, value, '```'].join('\n')
-  const blocks = ['# ' + page.title, '## 任务\n' + page.task, '## 服务端配置\n' + list(config)]
+  const settings = config.map(line => origin && line.startsWith('WXCP_API_BASE = ') ? 'WXCP_API_BASE = ' + origin : line)
+  const blocks = ['# ' + page.title, '## 任务\n' + page.task, '## 服务端配置\n' + list(settings)]
   const sections: Section[] = page.sections
   for (const s of sections) {
     blocks.push('## ' + s.title)
@@ -36,7 +37,7 @@ export function markdown({ pages, token, config }: Docs, path: string, language?
     if (s.note) blocks.push(s.note)
   }
   if (page.path !== '/docs/access-keys/') {
-    blocks.push('## 请求与鉴权', token.method + ' {WXCP_API_BASE}' + token.path,
+    blocks.push('## 请求与鉴权', token.method + ' ' + (origin || '{WXCP_API_BASE}') + token.path,
       token.requestNote + ' 禁止跟随重定向。')
     if (!language) {
       const params: Section[] = pages.find(p => p.path.startsWith('/docs/api/'))!.sections

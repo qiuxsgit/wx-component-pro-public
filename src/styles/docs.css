@@ -56,6 +56,9 @@ body:has(.docs) .site-wrap, .docs { width: min(1456px, 93%); margin-inline: auto
   .primary:hover { background: var(--blue); color: var(--color-accent-fg); }
   .intro, section p, li { color: var(--grey); line-height: 1.88; font-size: 15px; }
   .endpoint { background: var(--color-hero); border: 1px solid var(--line); padding: 12px 14px; border-radius: 9px; margin: 22px 0 16px; gap: 12px; }
+  [data-integration-address] > span:first-child { flex: none; font-weight: 550; }
+  [data-integration-address] [role="status"] { color: var(--grey); }
+  [data-integration-address] button { flex: none; color: var(--blue); gap: 4px; }
   .endpoint .verb { background: var(--color-green-soft); border-radius: 5px; font-size: 12px; padding: 5px 8px; }
   .endpoint code { font-size: clamp(12px,.94vw,14px); overflow-wrap: anywhere; }
   [data-copy] { margin-left: auto; justify-content: center; min-width: 24px; height: 26px; }

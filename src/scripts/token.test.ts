@@ -48,6 +48,18 @@ describe('接口文档', () => {
     expect(text).toContain(docs.token.sample.signature)
   })
 
+  it('每篇文档都带上当前环境的根地址，签名仍只使用路径', () => {
+    const origin = 'https://api.example.com:8443'
+    for (const page of docs.pages) {
+      const text = markdown(docs, page.path, undefined, origin)
+      expect(text).toContain('WXCP_API_BASE = ' + origin)
+      expect(text).not.toContain('{WXCP_API_BASE}')
+    }
+    const api = markdown(docs, path, 'Python', origin)
+    expect(api).toContain('POST ' + origin + tokenPath)
+    expect(api).toContain('POST\n' + tokenPath + '\n')
+  })
+
   it('每篇指南可独立分享，Markdown 以各自接入任务为准', () => {
     expect(new Set(docs.pages.map(page => page.path)).size).toBe(docs.pages.length)
     for (const page of docs.pages) {

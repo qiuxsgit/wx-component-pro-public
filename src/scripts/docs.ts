@@ -123,7 +123,8 @@ async function loadDocs() {
     showResponse()
   }
   md.disabled = false
-  md.onclick = () => copy(markdown(docs, root.dataset.path!, lang?.value as Language | undefined),
+  md.onclick = () => copy(markdown(docs, root.dataset.path!, lang?.value as Language | undefined,
+    el('integration-origin').textContent || undefined),
     '已复制 Markdown' + (lang ? '，包含 ' + lang.value + ' 示例' : '，可直接粘贴给 AI'))
 }
 void loadDocs().catch(() => { el('load-error').hidden = false })

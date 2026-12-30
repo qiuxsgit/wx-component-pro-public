@@ -14,6 +14,11 @@ const site = new Map(pages.map(path => [path, read(path)]))
 for (const [path, html] of site) {
   assert.match(html, /<h1[\s>]/, path)
   assert.match(html, /<footer[\s>]/, path)
+  if (path.startsWith('/docs/')) {
+    const intro = html.split('<section')[0]
+    assert.match(intro, /id="integration-origin"/, path)
+    assert.match(intro, /data-copy="integration-origin"/, path)
+  }
   assert.match(html, /data-register\b/, path)
   for (const [, link] of html.matchAll(/<a\b[^>]*\bhref="((?:\/|#)[^"]*)"/g)) {
     const { pathname, hash } = new URL(link, 'https://example.org' + path)

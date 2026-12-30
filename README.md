@@ -165,7 +165,7 @@ location /_astro/ {
 
 在 `src/config/docs.json` 维护页面、段落、请求与响应示例、签名测试向量和 AI 接入要求。Astro 构建独立页面，浏览器读取带内容哈希的 JSON。修改后重新构建。复制 Markdown 会包含所选的请求示例，不读取表单或测试结果。
 
-令牌文档从 `/api/public/v1/site` 读取 `integration_origin`，供业务服务复制为 `WXCP_API_BASE`。在管理端「系统设置 → 服务商接口地址」配置该值。
+各接口文档页顶部均可复制服务商接口地址。复制 Markdown 时会一并带上当前地址。页面从 `/api/public/v1/site` 读取 `integration_origin`，供业务服务复制为 `WXCP_API_BASE`。在管理端「系统设置 → 服务商接口地址」配置该值。
 
 在线测试需要 HTTPS 或 localhost。开发时同源代理到本机 8080，Docker 和手工 Nginx 部署应按上方配置精确代理令牌接口。该接口使用真实密钥和微信账号，建议使用短期测试密钥。签名在浏览器中完成，请求不带 Cookie 或 AccessSecret。
 

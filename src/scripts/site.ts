@@ -190,8 +190,13 @@ export function initSite() {
     const address = document.querySelector<HTMLElement>('[data-integration-address]')
     if (address) {
       const origin = settings?.integration_origin
-      address.querySelector('code')!.textContent = origin ?? ''
-      address.hidden = !origin
+      const value = address.querySelector('code')!
+      const status = address.querySelector<HTMLElement>('[role="status"]')!
+      value.textContent = origin ?? ''
+      value.hidden = !origin
+      address.querySelector('button')!.hidden = !origin
+      status.hidden = !!origin
+      status.textContent = settings ? '暂未配置，请联系平台管理员。' : '地址加载失败，请刷新页面重试。'
     }
     setAccount(accountLinks(consoleURL?.href))
     void refreshSession()

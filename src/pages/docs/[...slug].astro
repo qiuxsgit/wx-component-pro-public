@@ -73,11 +73,13 @@ const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
       </div>
       <p class="intro">{page.description}</p>
       <p id="load-error" hidden role="alert">未能加载文档数据。<a href={page.path}>重新加载</a></p>
+      <div class="endpoint" data-integration-address>
+        <span>服务商接口地址</span>
+        <code id="integration-origin" hidden></code>
+        <span role="status">正在获取地址…</span>
+        <button data-copy="integration-origin" hidden>复制</button>
+      </div>
       {api && <>
-        <div class="endpoint" data-integration-address hidden>
-          <span>服务商接口地址</span><code id="integration-origin"></code>
-          <button data-copy="integration-origin" aria-label="复制服务商接口地址"></button>
-        </div>
         <div class="endpoint">
           <span class="verb">{token.method}</span><code id="path">{token.path}</code>
           <button data-copy="path" aria-label="复制接口路径"></button>
