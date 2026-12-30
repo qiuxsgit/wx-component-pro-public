@@ -69,9 +69,10 @@
       "task": "将工作空间访问密钥接入服务端配置。区分工作台人工操作和代码职责，支持按账号选择凭据和安全轮换。",
       "acceptance": [
         "缺少凭据时给出不含密钥值的配置错误。",
-        "未获授权的账号无法取令牌。验证配置切换后新请求使用新密钥。",
-        "使用 POST /api/v1/integration/authorizer-access-token 验证，HTTP 200 且业务 code=200 且 data.access_token 非空才算成功。",
-        "后续参考 /docs/signature/ 和 /docs/api/authorizer-access-token/。"
+        "切换配置后，用新密钥按账号实际获准的操作验收。签名规则见 /docs/signature/。",
+        "登录换码按 /docs/api/code2session/ 验证业务 code=200 且 openid 和 session_key 非空。",
+        "消息跳转由获准代发的服务号发送测试消息，确认点击后打开目标小程序。",
+        "仅对获准 wechat:GetAccessToken 的账号，按 /docs/api/authorizer-access-token/ 验证 HTTP 200、业务 code=200 且 data.access_token 非空。未获此权限的账号发起取令牌请求应被拒绝。"
       ],
       "sections": [
         {
@@ -85,7 +86,7 @@
           "list": [
             "在「访问密钥 → 权限策略」查看系统策略。只需登录换码时，可创建一条自定义策略，仅允许 mp:Code2Session。",
             "进入「密钥管理」，点击「创建密钥」，填写名称并设置有效期。为每条策略分别选择账号。例如，将换码策略绑定到目标小程序。",
-            "如需直接调用微信接口，另将微信令牌策略 TokenAccess 绑定到所需账号。新建密钥默认不授予 wechat:GetAccessToken。",
+            "如需直接调用微信接口，另将微信令牌策略 TokenAccess 绑定到所需账号。启用策略后，新建密钥默认不授予 wechat:GetAccessToken。",
             "预览各账号权限。同一账号的同一操作只要有一条显式拒绝就无法使用，没有明确允许也无法使用。",
             "创建后复制 AccessKey 和 AccessSecret，存放在业务服务端的安全配置中。"
           ],
@@ -95,7 +96,7 @@
           "id": "scope",
           "title": "调整账号范围",
           "text": "「编辑」可调整已有策略的账号范围。「绑定策略」仅追加新策略。通知代发与取令牌独立授权。服务号消息跳转小程序时，还需在同一密钥上为目标小程序授权 mp:MessageTarget。仅做跳转无需授权换码或取令牌。",
-          "note": "若工作台仍显示用途开关，按原方式选择账号和用途。此时所选账号均可取令牌，切换到策略后保留原授权范围。"
+          "note": "若工作台仍显示用途开关，按原方式选择账号和用途。此时所选账号均可取令牌。启用策略后保留原授权范围，后续按各账号绑定的策略判定。"
         },
         {
           "id": "credentials",
@@ -318,7 +319,7 @@
           "id": "prepare",
           "title": "调用流程",
           "list": [
-            "在工作台「访问密钥 → 权限策略」选择或创建允许 mp:Code2Session 的策略。进入「密钥管理」创建或编辑密钥，将该策略绑定到目标小程序，核对没有显式拒绝后保存。若仍显示用途开关，请选中目标小程序并启用登录换码。",
+            "在工作台「访问密钥 → 权限策略」选择或创建允许 mp:Code2Session 的策略。进入「密钥管理」创建或编辑密钥，将该策略绑定到目标小程序，核对没有显式拒绝后保存。若仍显示用途开关，请选中目标小程序并启用登录换码。此时所选账号均可取令牌。",
             "小程序调用 wx.login，将返回的 code 通过 HTTPS 交给自己的业务后台。后台从配置读取对应小程序的 AppID、AccessKey 和 AccessSecret。",
             "业务后台将 code 作为 js_code 签名换码，用返回的 OpenID 识别当前小程序下的用户，再向小程序签发业务登录凭证。"
           ],
@@ -452,7 +453,7 @@
               "失败时的请求追踪号。"
             ]
           ],
-          "note": "换码无需取令牌权限。拒绝单人查询 user:GetUnionID 不影响本接口返回微信提供的 UnionID。"
+          "note": "启用策略后，换码只需 mp:Code2Session，取令牌需另行授权 wechat:GetAccessToken。拒绝单人查询 user:GetUnionID 不影响本接口返回微信提供的 UnionID。"
         },
         {
           "id": "errors",
