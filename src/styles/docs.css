@@ -119,6 +119,8 @@ body:has(.docs) .site-wrap, .docs { width: min(1456px, 93%); margin-inline: auto
   pre i { color: var(--color-code-keyword); }
   pre u { color: var(--color-code-value); }
   #test-form { padding: 18px 19px 20px; border: 1px solid var(--line); border-radius: 13px; }
+  #test-url { margin-top: 8px; overflow-wrap: anywhere; font-family: var(--mono); }
+  #test-form .primary:disabled { cursor: not-allowed; opacity: .6; }
   #test-form .heading { margin: 0; }
   #test-form label { display: block; font-size: 13px; font-weight: 550; margin: 14px 0; }
   #test-form input { display: block; background: var(--color-hero); border: 1px solid var(--line); width: 100%; border-radius: 7px; margin-top: 6px; padding: 10px 12px; font: 13px var(--mono); }

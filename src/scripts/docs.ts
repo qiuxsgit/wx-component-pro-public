@@ -1,4 +1,5 @@
-import { markdown, type Docs, type Language } from './document'
+import { integrationOrigin } from './site'
+import { markdown, requestExample, type Docs, type Language } from './document'
 import { tokenPath, tokenRequest } from './token'
 
 const root = document.querySelector<HTMLElement>('.docs')!
@@ -107,9 +108,12 @@ async function loadDocs() {
   if (lang) {
     for (const name of Object.keys(examples)) lang.add(new Option(name, name))
     const showRequest = () => {
-      paint(el('req'), examples[lang.value as Language].join('\n'))
+      const language = lang.value as Language
+      paint(el('req'), requestExample(docs.token, language, integrationOrigin))
+      root.querySelector<HTMLButtonElement>('[data-copy="req"]')!.disabled = !integrationOrigin && language !== 'JSON'
       md.title = '复制 AI 接入说明，包含 ' + lang.value + ' 示例'
     }
+    document.addEventListener('integration-origin', showRequest)
     lang.onchange = showRequest
     showRequest()
     const status = el('status') as HTMLSelectElement
@@ -123,8 +127,7 @@ async function loadDocs() {
     showResponse()
   }
   md.disabled = false
-  md.onclick = () => copy(markdown(docs, root.dataset.path!, lang?.value as Language | undefined,
-    el('integration-origin').textContent || undefined),
+  md.onclick = () => copy(markdown(docs, root.dataset.path!, lang?.value as Language | undefined, integrationOrigin),
     '已复制 Markdown' + (lang ? '，包含 ' + lang.value + ' 示例' : '，可直接粘贴给 AI'))
 }
 void loadDocs().catch(() => { el('load-error').hidden = false })
@@ -138,8 +141,15 @@ function enableTester() {
   const key = el('key') as HTMLInputElement
   const secret = el('secret') as HTMLInputElement
   const appid = el('appid') as HTMLInputElement
-  const submit = form.querySelector('button[type=submit]')!
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!
   let controller: AbortController | undefined
+
+  function showTarget() {
+    el('test-url').textContent = integrationOrigin ? integrationOrigin + tokenPath : '服务商接口地址暂不可用'
+    submit.disabled = !integrationOrigin
+  }
+  document.addEventListener('integration-origin', showTarget)
+  showTarget()
 
   function mode(test: boolean) {
     el('samples').hidden = test
@@ -178,6 +188,10 @@ function enableTester() {
     clearResult()
     result.hidden = false
     el('time').textContent = ''
+    if (!integrationOrigin) {
+      output.textContent = '暂时无法获取服务商接口地址，请刷新页面后重试。'
+      return
+    }
     if (!crypto.subtle) {
       output.textContent = '请使用 HTTPS 或 localhost 打开页面后重试。'
       return
@@ -189,11 +203,11 @@ function enableTester() {
     const { signal } = controller
     const timeout = window.setTimeout(() => controller?.abort('timeout'), 20000)
     try {
-      const request = await tokenRequest(key.value.trim(), secret.value, appid.value.trim())
-      const response = await fetch(tokenPath, { ...request, signal })
+      const request = await tokenRequest(integrationOrigin, key.value.trim(), secret.value, appid.value.trim())
+      const response = await fetch(request, { signal })
       el('time').textContent = 'HTTP ' + response.status + ' · ' + Math.round(performance.now() - start) + ' ms'
       if (!response.ok || !response.headers.get('Content-Type')?.includes('application/json')) {
-        output.textContent = '未收到接口响应，请检查站点的令牌接口代理。'
+        output.textContent = '未收到有效响应，请检查服务商接口地址。'
         return
       }
       const body = await response.json()
@@ -216,7 +230,7 @@ function enableTester() {
       reveal.onclick = () => { visible = !visible; update() }
     } catch {
       if (signal.reason === 'timeout') output.textContent = '请求超时，请稍后重试。'
-      else if (!signal.aborted) output.textContent = '请求未完成，请检查网络及接口配置。'
+      else if (!signal.aborted) output.textContent = '请求未完成，请检查网络和服务商接口的跨域配置。'
     } finally {
       clearTimeout(timeout)
       fieldset.disabled = false

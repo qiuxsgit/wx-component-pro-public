@@ -117,7 +117,7 @@ docker build -t wx-component-pro-public \
 docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```
 
-镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。启动时通过 `API_UPSTREAM` 指定官网设置与令牌测试接口的服务端地址，默认 `http://server:8080`。
+镜像用 Nginx 托管 `dist/`，监听 80，未知路径返回 404 页，配置在 `docker/nginx.conf`。启动时通过 `API_UPSTREAM` 指定官网设置接口的服务端地址，默认 `http://server:8080`。
 
 通过 `--build-arg` 传入 `SITE_NAME`、`SITE_OPERATOR`、`SITE_PUBLIC_URL`、`SITE_ICP`、`SITE_POLICE`、`SITE_EMAIL`、`SITE_WECHAT`、`SITE_QQ`、`SITE_REQUIRE_CONFIG`。`.dockerignore` 排除 `.env*`。这些变量在构建期生效，修改后需重建镜像。如需 QQ 按钮图标，将 `qq-icon.png` 放在构建上下文的 `.site-assets/`。使用默认构建参数时，静态站名为「微信第三方平台」，备案号和联系方式为空。正式上线的站点必须展示 ICP 备案号。工作区根目录的 `docker-compose.yml` 使用此镜像。
 
@@ -134,6 +134,7 @@ location = /api/public/v1/site {
     proxy_pass http://wx_component_pro;    # 使用实际的服务端 upstream
 }
 
+# 仅在服务商接口地址与官网同源时需要。
 location = /api/v1/integration/authorizer-access-token {
     proxy_set_header Cookie "";
     proxy_cache off;
@@ -167,7 +168,7 @@ location /_astro/ {
 
 各接口文档页顶部均可复制服务商接口地址。复制 Markdown 时会一并带上当前地址。页面从 `/api/public/v1/site` 读取 `integration_origin`，供业务服务复制为 `WXCP_API_BASE`。在管理端「系统设置 → 服务商接口地址」配置该值。
 
-在线测试需要 HTTPS 或 localhost。开发时同源代理到本机 8080，Docker 和手工 Nginx 部署应按上方配置精确代理令牌接口。该接口使用真实密钥和微信账号，建议使用短期测试密钥。签名在浏览器中完成，请求不带 Cookie 或 AccessSecret。
+请求示例、Markdown 和在线测试共用当前的服务商接口地址。在线测试需要 HTTPS 或 localhost，直接访问配置的 HTTPS 根地址。跨域时，开放接口需允许官网来源的 OPTIONS 预检和带签名请求头的 POST。该接口使用真实密钥和微信账号，建议使用短期测试密钥。签名在浏览器中完成，请求不带 Cookie 或 AccessSecret。
 
 ## 质量门控
 

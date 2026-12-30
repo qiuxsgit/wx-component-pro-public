@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import docs from '../config/docs.json'
-import { markdown, signingInput, type Language } from './document'
+import { markdown, requestExample, signingInput, type Language } from './document'
 import { sign, tokenPath, tokenRequest } from './token'
 
 describe('获取微信账号令牌', () => {
@@ -11,18 +11,22 @@ describe('获取微信账号令牌', () => {
   })
 
   it('签名与实际发送的正文一致，每次使用新的 nonce，不发送密钥原文或 Cookie', async () => {
-    const make = () => tokenRequest('ak_test', 'secret-123', 'wx_123')
+    const origin = 'https://api.example.com:8443'
+    const make = () => tokenRequest(origin, 'ak_test', 'secret-123', 'wx_123')
     const request = await make()
+    expect(request.url).toBe(origin + tokenPath)
+    expect(request.method).toBe('POST')
     expect(request.credentials).toBe('omit')
     expect(request.redirect).toBe('error')
-    expect(request.body).toBe('{"appid":"wx_123"}')
-    expect(JSON.stringify(request)).not.toContain('secret-123')
-    const headers = request.headers
-    expect(headers['X-Nonce']).toMatch(/^[a-f0-9]{32}$/)
-    expect(headers['X-Nonce']).not.toBe((await make()).headers['X-Nonce'])
-    expect(headers['X-Timestamp']).toMatch(/^\d{10}$/)
-    expect(headers['X-Signature']).toBe(await sign('ak_test', 'secret-123',
-      headers['X-Timestamp'], headers['X-Nonce'], request.body))
+    const body = await request.text()
+    expect(body).toBe('{"appid":"wx_123"}')
+    expect(JSON.stringify([...request.headers])).not.toContain('secret-123')
+    const nonce = request.headers.get('X-Nonce')!
+    const timestamp = request.headers.get('X-Timestamp')!
+    expect(nonce).toMatch(/^[a-f0-9]{32}$/)
+    expect(nonce).not.toBe((await make()).headers.get('X-Nonce'))
+    expect(timestamp).toMatch(/^\d{10}$/)
+    expect(request.headers.get('X-Signature')).toBe(await sign('ak_test', 'secret-123', timestamp, nonce, body))
   })
 })
 
@@ -39,13 +43,23 @@ describe('接口文档', () => {
   })
 
   it.each(Object.keys(docs.token.examples) as Language[])('Markdown 包含当前 %s 示例', language => {
-    const text = markdown(docs, path, language)
-    expect(text).toContain(docs.token.examples[language].join('\n'))
+    const origin = 'https://api.example.com:8443'
+    const example = requestExample(docs.token, language, origin)
+    const text = markdown(docs, path, language, origin)
+    expect(text).toContain(example)
+    expect(example).not.toContain('WXCP_API_BASE')
+    if (language === 'JSON') expect(JSON.parse(example)).toEqual({ appid: 'wx1234567890abcdef' })
+    else expect(example).toContain(origin)
+    if (language === 'cURL') expect(example).toContain('"' + origin + tokenPath + '"')
     expect(text.match(/## 请求示例/g)).toHaveLength(1)
-    expect(text).toContain('POST {WXCP_API_BASE}' + tokenPath)
-    if (language !== 'JSON') expect(docs.token.examples[language].join('\n')).toContain('WXCP_API_BASE')
+    expect(text).toContain('POST ' + origin + tokenPath)
     expect(text).toContain('X-Signature')
     expect(text).toContain(docs.token.sample.signature)
+  })
+
+  it('未获取接口地址时不生成带占位符的请求示例', () => {
+    expect(requestExample(docs.token, 'cURL')).not.toContain('curl')
+    expect(markdown(docs, path, 'cURL')).not.toContain('## 请求示例')
   })
 
   it('每篇文档都带上当前环境的根地址，签名仍只使用路径', () => {

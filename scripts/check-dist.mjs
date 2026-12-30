@@ -30,5 +30,8 @@ for (const section of ['authorization', 'release', 'events']) {
   assert.ok(site.get('/services/').includes('id="' + section + '"'), section)
 }
 assert.match(site.get('/'), /管好公众号和小程序/)
+const apiDoc = site.get('/docs/api/authorizer-access-token/')
+assert.match(apiDoc, /id="test-url"/)
+assert.match(apiDoc, /type="submit" disabled/)
 assert.match(site.get('/developers/'), /\/docs\/api\/authorizer-access-token\/#test/)
 console.log('已核对 %d 个页面的静态入口和链接', site.size)

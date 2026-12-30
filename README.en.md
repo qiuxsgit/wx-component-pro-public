@@ -113,7 +113,7 @@ docker build -t wx-component-pro-public \
 docker run -d --name wxcp-public -p 127.0.0.1:8082:80 wx-component-pro-public
 ```
 
-The image serves `dist/` with Nginx on port 80 and returns the 404 page for unknown paths. The config is `docker/nginx.conf`. Set `API_UPSTREAM` when running the image to point the site settings and token test proxies at the backend. It defaults to `http://server:8080`.
+The image serves `dist/` with Nginx on port 80 and returns the 404 page for unknown paths. The config is `docker/nginx.conf`. Set `API_UPSTREAM` when running the image to point the site settings proxy at the backend. It defaults to `http://server:8080`.
 
 Pass `SITE_NAME`, `SITE_OPERATOR`, `SITE_PUBLIC_URL`, `SITE_ICP`, `SITE_POLICE`, `SITE_EMAIL`, `SITE_WECHAT`, `SITE_QQ` and `SITE_REQUIRE_CONFIG` with `--build-arg`. The `.dockerignore` excludes `.env*`. These variables take effect at build time and require an image rebuild to change. To include a QQ button icon, put `qq-icon.png` in the build context's `.site-assets/` directory. By default, the static name is "微信第三方平台" and the registration and contact fields are empty. A live site must show its ICP registration number. The workspace `docker-compose.yml` uses this image.
 
@@ -130,6 +130,7 @@ location = /api/public/v1/site {
     proxy_pass http://wx_component_pro;    # your backend upstream
 }
 
+# Only needed when the configured API shares the public site origin.
 location = /api/v1/integration/authorizer-access-token {
     proxy_set_header Cookie "";
     proxy_cache off;
@@ -159,7 +160,7 @@ The complete server block (certificates, HTTPS) is in section 6.1 of the workspa
 
 The `/docs/` section covers access keys, signatures and the token endpoint at `/docs/api/authorizer-access-token/`. Edit [src/config/docs.json](src/config/docs.json) and rebuild to update the reference and examples.
 
-Live tests require HTTPS or localhost and use real WeChat accounts. Use a short-lived test key. The browser signs requests locally and sends neither cookies nor the AccessSecret. Development proxies the token endpoint to port 8080.
+Live tests require HTTPS or localhost and use real WeChat accounts. Use a short-lived test key. The browser signs requests locally and sends neither cookies nor the AccessSecret. Examples, Markdown and live tests use the configured HTTPS integration origin. For cross-origin tests, allow the public site origin, OPTIONS preflight, POST and the signature headers on the API server.
 
 ## Quality gate
 

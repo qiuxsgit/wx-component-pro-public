@@ -12,11 +12,11 @@ export async function sign(key: string, secret: string, timestamp: string, nonce
   return hex(new Uint8Array(await crypto.subtle.sign('HMAC', hmac, encoder.encode(input))))
 }
 
-export async function tokenRequest(key: string, secret: string, appid: string) {
+export async function tokenRequest(origin: string, key: string, secret: string, appid: string) {
   const timestamp = String(Math.floor(Date.now() / 1000))
   const nonce = hex(crypto.getRandomValues(new Uint8Array(16)))
   const body = JSON.stringify({ appid })
-  return {
+  return new Request(origin + tokenPath, {
     method: 'POST',
     credentials: 'omit',
     redirect: 'error',
@@ -29,5 +29,5 @@ export async function tokenRequest(key: string, secret: string, appid: string) {
       'X-Signature': await sign(key, secret, timestamp, nonce, body),
     },
     body,
-  } satisfies RequestInit
+  })
 }

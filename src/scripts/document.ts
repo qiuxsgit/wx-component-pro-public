@@ -21,6 +21,11 @@ export function signingInput({ method, path, sample }: Docs['token']) {
 
 const tags = { cURL: 'bash', Python: 'python', 'Node.js': 'js', Go: 'go', Java: 'java', JSON: 'json' }
 
+export function requestExample(token: Docs['token'], language: Language, origin?: string) {
+  if (!origin && language !== 'JSON') return '请先确认页面顶部的服务商接口地址。'
+  return token.examples[language].join('\n').replaceAll('{WXCP_API_BASE}', origin ?? '')
+}
+
 export function markdown({ pages, token, config }: Docs, path: string, language?: Language, origin?: string) {
   const page = pages.find(p => p.path === path)!
   const list = (items: string[]) => items.map(item => '- ' + item).join('\n')
@@ -50,9 +55,9 @@ export function markdown({ pages, token, config }: Docs, path: string, language?
     }
     blocks.push('## 离线签名测试', '示例 AccessSecret = ' + token.sample.secret + '。最后一个字节为 }，固定时间戳仅供验算。',
       code('text', signingInput(token)), '预期 X-Signature = ' + token.sample.signature)
-    if (language) {
+    if (language && (origin || language === 'JSON')) {
       blocks.push('## 响应示例', ...token.responses.map(r => code('json', JSON.stringify(r.body))),
-        '## 请求示例（' + language + '）', code(tags[language], token.examples[language].join('\n')))
+        '## 请求示例（' + language + '）', code(tags[language], requestExample(token, language, origin)))
     }
   }
   blocks.push('## 验收', list(page.acceptance))

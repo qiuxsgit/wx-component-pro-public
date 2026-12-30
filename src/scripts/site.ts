@@ -162,6 +162,8 @@ async function read<T>(url: URL | string, credentials: RequestCredentials, signa
   return body?.code === 200 ? body.data : null
 }
 
+export let integrationOrigin = ''
+
 export function initSite() {
   const section = document.getElementById('cases')
   const endpoint = '/api/public/v1/site' + (section ? '?include=cases' : '')
@@ -189,14 +191,17 @@ export function initSite() {
     consoleURL = parseSiteURL(settings?.console_url)
     const address = document.querySelector<HTMLElement>('[data-integration-address]')
     if (address) {
-      const origin = settings?.integration_origin
+      const url = parseSiteURL(settings?.integration_origin)
+      const origin = url?.protocol === 'https:' ? url.origin : ''
+      integrationOrigin = origin
       const value = address.querySelector('code')!
       const status = address.querySelector<HTMLElement>('[role="status"]')!
-      value.textContent = origin ?? ''
+      value.textContent = origin
       value.hidden = !origin
       address.querySelector('button')!.hidden = !origin
       status.hidden = !!origin
       status.textContent = settings ? '暂未配置，请联系平台管理员。' : '地址加载失败，请刷新页面重试。'
+      document.dispatchEvent(new Event('integration-origin'))
     }
     setAccount(accountLinks(consoleURL?.href))
     void refreshSession()
