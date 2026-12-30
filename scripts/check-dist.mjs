@@ -7,7 +7,7 @@ const pages = [
   '/', '/products/official-account/', '/products/mini-program/',
   '/products/team/', '/products/open-platform/', '/ai/', '/developers/',
   '/services/', '/about/', '/contact/', '/404.html', '/docs/',
-  '/docs/access-keys/', '/docs/signature/', '/docs/api/authorizer-access-token/',
+  '/docs/access-keys/', '/docs/signature/', '/docs/api/authorizer-access-token/', '/docs/api/code2session/',
 ]
 const read = path => readFileSync(join('dist', path, path.endsWith('/') ? 'index.html' : ''), 'utf8')
 const site = new Map(pages.map(path => [path, read(path)]))
@@ -30,6 +30,16 @@ for (const section of ['authorization', 'release', 'events']) {
   assert.ok(site.get('/services/').includes('id="' + section + '"'), section)
 }
 assert.match(site.get('/'), /管好公众号和小程序/)
+const loginPath = '/docs/api/code2session/'
+for (const path of ['/developers/', '/docs/', '/docs/access-keys/', '/docs/signature/', '/docs/api/authorizer-access-token/']) {
+  assert.ok(site.get(path).includes('href="' + loginPath + '"'), path)
+}
+const loginDoc = site.get(loginPath)
+assert.ok(loginDoc.includes('id="path">/api/v1/integration/code2session</code>'))
+for (const field of ['js_code', 'data.openid', 'data.unionid', 'data.session_key', 'id="errors"', 'id="lang"', 'id="markdown"']) {
+  assert.ok(loginDoc.includes(field), field)
+}
+assert.doesNotMatch(loginDoc, /id="(?:test-form|try)"|data\.access_token/)
 const apiDoc = site.get('/docs/api/authorizer-access-token/')
 assert.match(apiDoc, /id="test-url"/)
 assert.match(apiDoc, /type="submit" disabled/)

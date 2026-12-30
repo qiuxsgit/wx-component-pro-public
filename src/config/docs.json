@@ -50,6 +50,15 @@
             "href": "/docs/api/authorizer-access-token/#errors",
             "label": "查看错误码"
           }
+        },
+        {
+          "id": "login",
+          "title": "接入小程序登录",
+          "text": "如需识别小程序用户，请由业务后台使用 wx.login 返回的登录码换取用户身份。",
+          "link": {
+            "href": "/docs/api/code2session/",
+            "label": "查看小程序登录换码接口"
+          }
         }
       ]
     },
@@ -76,6 +85,7 @@
           "list": [
             "进入目标工作空间的「访问密钥」，点击「创建密钥」。",
             "填写用途名称，选择允许访问的微信账号，设置过期时间。",
+            "需要接入小程序登录时，请勾选目标小程序并开启「允许小程序登录换码」。",
             "创建后复制 AccessKey 和 AccessSecret，存放在业务服务端的安全配置中。"
           ],
           "note": "AccessSecret 仅在创建时显示一次。请勿在聊天、日志或前端代码中保存密钥。"
@@ -282,6 +292,215 @@
               "取令牌失败",
               "检查该微信账号的授权状态，稍后重新签名并请求。"
             ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "小程序登录换码",
+      "path": "/docs/api/code2session/",
+      "description": "业务后台使用 wx.login 返回的一次性登录码，换取当前用户的 OpenID、会话密钥及微信返回的 UnionID。仅限已授权的小程序。",
+      "task": "在业务后台实现 code2Session(appid, js_code)。校验返回结果后建立自己的业务会话。小程序端只接收业务登录凭证，不接收 AccessSecret 或 session_key。",
+      "acceptance": [
+        "验证签名原文、请求路径和发送的 UTF-8 正文逐字节一致。每次请求生成新的时间戳和随机数。",
+        "仅在 HTTP 200、业务 code 为 200 且 openid 和 session_key 非空时登录。覆盖空 unionid、无效登录码、未授权、限频和超时。不得自动重放登录码。",
+        "日志不得包含原始请求、响应、密钥、签名、登录码或用户标识。排查失败时保留 code、subCode 和 requestId。"
+      ],
+      "sections": [
+        {
+          "id": "prepare",
+          "title": "调用流程",
+          "list": [
+            "在微信工作台进入「访问密钥」，创建或编辑密钥。勾选已授权的小程序，开启「允许小程序登录换码」并保存。新旧密钥默认关闭此开关。",
+            "小程序调用 wx.login，将返回的 code 通过 HTTPS 交给自己的业务后台。后台从配置读取对应小程序的 AppID、AccessKey 和 AccessSecret。",
+            "业务后台将 code 作为 js_code 签名换码，用返回的 OpenID 识别当前小程序下的用户，再向小程序签发业务登录凭证。"
+          ],
+          "note": "AccessSecret 和 session_key 仅供服务端使用。不要把它们写入前端、URL 或日志。",
+          "link": {
+            "href": "/docs/access-keys/",
+            "label": "查看密钥配置"
+          }
+        },
+        {
+          "id": "headers",
+          "title": "请求头",
+          "subtitle": "Headers",
+          "columns": [
+            "名称",
+            "必填",
+            "说明"
+          ],
+          "rows": [
+            [
+              "Content-Type",
+              "必填",
+              "application/json，使用 UTF-8 编码。"
+            ],
+            [
+              "X-Access-Key",
+              "必填",
+              "工作台创建的 AccessKey，以 ak_ 开头。"
+            ],
+            [
+              "X-Timestamp",
+              "必填",
+              "Unix 秒级时间戳，与平台时间相差不超过 300 秒。"
+            ],
+            [
+              "X-Nonce",
+              "必填",
+              "每次请求生成 16 字节随机数，转成 32 位小写十六进制。"
+            ],
+            [
+              "X-Signature",
+              "必填",
+              "用 AccessSecret 计算的签名，格式为 64 位小写十六进制。"
+            ]
+          ]
+        },
+        {
+          "id": "body",
+          "title": "请求体",
+          "subtitle": "Body",
+          "columns": [
+            "字段",
+            "类型",
+            "必填",
+            "说明"
+          ],
+          "rows": [
+            [
+              "appid",
+              "string",
+              "必填",
+              "密钥授权范围内的小程序 AppID，区分大小写。"
+            ],
+            [
+              "js_code",
+              "string",
+              "必填",
+              "本次 wx.login 返回的 code。登录码只能使用一次。"
+            ]
+          ],
+          "note": "只传这两个字段，不能重复。签名路径为 /api/v1/integration/code2session，不包含域名。签名和发送使用同一份 JSON 原文。cURL 示例中的 TIMESTAMP、NONCE 和 SIGNATURE 需在替换 appid 和 js_code 后生成。",
+          "link": {
+            "href": "/docs/signature/#calculate",
+            "label": "查看 HMAC-SHA256 签名规则"
+          }
+        },
+        {
+          "id": "format",
+          "title": "签名示例",
+          "text": "以下六行使用固定的示例参数，仅供离线验算。按 UTF-8 编码，以换行符（\\n）连接，末尾不加换行。用示例密钥 example-secret 计算 HMAC-SHA256，输出小写十六进制。"
+        },
+        {
+          "id": "example",
+          "title": "预期签名",
+          "text": "对照 X-Signature。实际调用时请使用当前时间戳、新随机数和真实请求正文重新签名。"
+        },
+        {
+          "id": "response",
+          "title": "响应字段",
+          "subtitle": "Response",
+          "text": "先检查 HTTP 状态，再检查 JSON 中的 code。仅在两者均为 200 时读取 data。",
+          "columns": [
+            "字段",
+            "类型",
+            "说明"
+          ],
+          "rows": [
+            [
+              "code",
+              "number",
+              "业务状态码。200 表示换码成功。"
+            ],
+            [
+              "data.openid",
+              "string",
+              "用户在当前小程序下的唯一标识。请与 appid 一起使用。"
+            ],
+            [
+              "data.unionid",
+              "string",
+              "微信本次返回的开放平台用户标识。未返回时为空字符串，仍可正常登录。"
+            ],
+            [
+              "data.session_key",
+              "string",
+              "微信会话密钥。仅由业务后台保管，不能用作客户端登录凭证。"
+            ],
+            [
+              "subCode",
+              "number",
+              "失败时的业务错误子码。"
+            ],
+            [
+              "message",
+              "string",
+              "失败原因和处理提示。"
+            ],
+            [
+              "requestId",
+              "string",
+              "失败时的请求追踪号。"
+            ]
+          ],
+          "note": "本次换码不需要单独开启「允许查询 UnionID」。该开关只控制按 OpenID 查询已有身份的接口。"
+        },
+        {
+          "id": "errors",
+          "title": "错误处理",
+          "columns": [
+            "code",
+            "含义",
+            "处理建议"
+          ],
+          "rows": [
+            [
+              "400",
+              "请求或登录码无效",
+              "检查 JSON、字段和 AppID。若登录码失效或已使用，重新调用 wx.login。"
+            ],
+            [
+              "401",
+              "签名校验失败",
+              "检查签名路径、原始正文和时间戳，换用新的随机数并重新签名。"
+            ],
+            [
+              "403",
+              "无换码权限",
+              "检查密钥有效期、换码开关、账号范围、工作空间状态和微信授权。"
+            ],
+            [
+              "409",
+              "账号归属或绑定变化",
+              "核实账号当前归属和授权后重新登录。"
+            ],
+            [
+              "429",
+              "微信限频",
+              "稍后再发起登录，不要连续重试。"
+            ],
+            [
+              "500",
+              "服务异常",
+              "记录 requestId，持续失败时联系平台管理员。"
+            ],
+            [
+              "502",
+              "换码或身份核实失败",
+              "检查微信授权及服务状态，重新获取登录码后再请求。"
+            ]
+          ],
+          "note": "请求超时或无法确认是否成功时，不要自动重发原登录码。请重新调用 wx.login，使用新的登录码和签名。"
+        },
+        {
+          "id": "users",
+          "title": "查看换码用户",
+          "text": "进入工作台「小程序 → 用户列表」，按完整 OpenID 查询用户。工作空间所有者默认可查看，也可在「团队 → 角色权限」授予「查看小程序用户」。普通成员还需分配该小程序。",
+          "list": [
+            "同一小程序下按 OpenID 去重，重复换码更新最近换码时间和次数。当前绑定下没有可用的 UnionID 时显示「—」。",
+            "列表仅覆盖通过服务商成功换码并记录的用户。直接访问小程序不会创建记录，统计写入失败也不会阻断登录。"
           ]
         }
       ]
@@ -545,6 +764,327 @@
           "code": 403,
           "subCode": 40300,
           "message": "无访问权限",
+          "requestId": "example-request-id"
+        }
+      }
+    ]
+  },
+  "code2session": {
+    "method": "POST",
+    "path": "/api/v1/integration/code2session",
+    "auth": "HMAC-SHA256",
+    "requestNote": "使用工作空间密钥签名，所有请求头均为必填。将接口路径拼接到服务商接口地址后发送，路径后不加查询参数，不携带工作台 Cookie。正文最多 4096 字节。",
+    "sample": {
+      "key": "ak_example",
+      "secret": "example-secret",
+      "timestamp": "1700000000",
+      "nonce": "000102030405060708090a0b0c0d0e0f",
+      "body": {
+        "appid": "wx1",
+        "js_code": "example-code"
+      },
+      "signature": "ce1c94427657599434c24b611e1b7c5881989fa96cc79ce723917e8b6f7e78b1"
+    },
+    "examples": {
+      "cURL": [
+        "curl -X POST \\",
+        "  \"{WXCP_API_BASE}/api/v1/integration/code2session\" \\",
+        "  -H \"Content-Type: application/json\" \\",
+        "  -H \"X-Access-Key: $ACCESS_KEY\" \\",
+        "  -H \"X-Timestamp: $TIMESTAMP\" \\",
+        "  -H \"X-Nonce: $NONCE\" \\",
+        "  -H \"X-Signature: $SIGNATURE\" \\",
+        "  --data-binary '{\"appid\":\"wx1234567890abcdef\",\"js_code\":\"example-code\"}'"
+      ],
+      "Python": [
+        "import hmac, json, os, secrets, time",
+        "from urllib.request import Request, build_opener, HTTPRedirectHandler",
+        "",
+        "class NoRedirect(HTTPRedirectHandler):",
+        "    def redirect_request(self, *args):",
+        "        return None",
+        "",
+        "def code2session(js_code):",
+        "    env = os.environ",
+        "    path = '/api/v1/integration/code2session'",
+        "    key = env['ACCESS_KEY']",
+        "    secret = env['ACCESS_SECRET'].encode()",
+        "    ts = str(int(time.time()))",
+        "    nonce = secrets.token_hex(16)",
+        "    body = json.dumps({'appid': env['APPID'], 'js_code': js_code}, separators=(',', ':'))",
+        "    raw = '\\n'.join(['POST', path, key, ts, nonce, body])",
+        "    signature = hmac.digest(secret, raw.encode(), 'sha256').hex()",
+        "    req = Request('{WXCP_API_BASE}' + path,",
+        "                  data=body.encode(), headers={",
+        "        'Content-Type': 'application/json',",
+        "        'X-Access-Key': key, 'X-Timestamp': ts,",
+        "        'X-Nonce': nonce, 'X-Signature': signature,",
+        "    })",
+        "    with build_opener(NoRedirect).open(req, timeout=15) as response:",
+        "        result = json.load(response)",
+        "    if result['code'] != 200:",
+        "        raise RuntimeError(result['code'], result.get('subCode'), result.get('requestId'))",
+        "    data = result['data']",
+        "    if not data.get('openid') or not data.get('session_key'):",
+        "        raise ValueError('Incomplete session')",
+        "    return data"
+      ],
+      "Node.js": [
+        "import { createHmac, randomBytes } from 'node:crypto'",
+        "",
+        "export async function code2Session(jsCode) {",
+        "  const { ACCESS_KEY, ACCESS_SECRET, APPID } = process.env",
+        "  const path = '/api/v1/integration/code2session'",
+        "  const ts = String(Math.floor(Date.now() / 1000))",
+        "  const nonce = randomBytes(16).toString('hex')",
+        "  const body = JSON.stringify({ appid: APPID, js_code: jsCode })",
+        "  const raw = ['POST', path, ACCESS_KEY, ts, nonce, body].join('\\n')",
+        "  const signature = createHmac('sha256', ACCESS_SECRET).update(raw).digest('hex')",
+        "  const response = await fetch(new URL(path, '{WXCP_API_BASE}'), {",
+        "    method: 'POST', body, redirect: 'error',",
+        "    headers: {",
+        "      'Content-Type': 'application/json',",
+        "      'X-Access-Key': ACCESS_KEY, 'X-Timestamp': ts,",
+        "      'X-Nonce': nonce, 'X-Signature': signature,",
+        "    },",
+        "  })",
+        "  if (!response.ok) throw new Error('HTTP ' + response.status)",
+        "  const result = await response.json()",
+        "  if (result.code !== 200) throw Object.assign(new Error(result.message), { code: result.code, subCode: result.subCode, requestId: result.requestId })",
+        "  if (!result.data?.openid || !result.data?.session_key) throw new Error('Incomplete session')",
+        "  return result.data",
+        "}"
+      ],
+      "Go": [
+        "package wechat",
+        "",
+        "import (",
+        "\t\"bytes\"",
+        "\t\"crypto/hmac\"",
+        "\t\"crypto/rand\"",
+        "\t\"crypto/sha256\"",
+        "\t\"encoding/hex\"",
+        "\t\"encoding/json\"",
+        "\t\"fmt\"",
+        "\t\"net/http\"",
+        "\t\"os\"",
+        "\t\"strconv\"",
+        "\t\"strings\"",
+        "\t\"time\"",
+        ")",
+        "",
+        "type Session struct {",
+        "\tOpenID     string `json:\"openid\"`",
+        "\tUnionID    string `json:\"unionid\"`",
+        "\tSessionKey string `json:\"session_key\"`",
+        "}",
+        "",
+        "func Code2Session(appid, jsCode string) (Session, error) {",
+        "\tconst path = \"/api/v1/integration/code2session\"",
+        "\torigin := \"{WXCP_API_BASE}\"",
+        "\tkey, secret := os.Getenv(\"ACCESS_KEY\"), os.Getenv(\"ACCESS_SECRET\")",
+        "\tbody, err := json.Marshal(map[string]string{\"appid\": appid, \"js_code\": jsCode})",
+        "\tif err != nil {",
+        "\t\treturn Session{}, err",
+        "\t}",
+        "\tts := strconv.FormatInt(time.Now().Unix(), 10)",
+        "\tvar random [16]byte",
+        "\tif _, err := rand.Read(random[:]); err != nil {",
+        "\t\treturn Session{}, err",
+        "\t}",
+        "\tnonce := hex.EncodeToString(random[:])",
+        "\traw := strings.Join([]string{\"POST\", path, key, ts, nonce, string(body)}, \"\\n\")",
+        "\tmac := hmac.New(sha256.New, []byte(secret))",
+        "\tmac.Write([]byte(raw))",
+        "",
+        "\treq, err := http.NewRequest(\"POST\", origin+path, bytes.NewReader(body))",
+        "\tif err != nil {",
+        "\t\treturn Session{}, err",
+        "\t}",
+        "\treq.Header.Set(\"Content-Type\", \"application/json\")",
+        "\treq.Header.Set(\"X-Access-Key\", key)",
+        "\treq.Header.Set(\"X-Timestamp\", ts)",
+        "\treq.Header.Set(\"X-Nonce\", nonce)",
+        "\treq.Header.Set(\"X-Signature\", hex.EncodeToString(mac.Sum(nil)))",
+        "",
+        "\tclient := &http.Client{",
+        "\t\tTimeout: 15 * time.Second,",
+        "\t\tCheckRedirect: func(*http.Request, []*http.Request) error {",
+        "\t\t\treturn http.ErrUseLastResponse",
+        "\t\t},",
+        "\t}",
+        "\tres, err := client.Do(req)",
+        "\tif err != nil {",
+        "\t\treturn Session{}, err",
+        "\t}",
+        "\tdefer res.Body.Close()",
+        "\tif res.StatusCode != http.StatusOK {",
+        "\t\treturn Session{}, fmt.Errorf(\"HTTP %d\", res.StatusCode)",
+        "\t}",
+        "\tvar result struct {",
+        "\t\tCode, SubCode int",
+        "\t\tRequestID     string",
+        "\t\tData          Session",
+        "\t}",
+        "\tif err := json.NewDecoder(res.Body).Decode(&result); err != nil {",
+        "\t\treturn Session{}, err",
+        "\t}",
+        "\tif result.Code != 200 || result.Data.OpenID == \"\" || result.Data.SessionKey == \"\" {",
+        "\t\treturn Session{}, fmt.Errorf(\"code=%d subCode=%d requestId=%s\",",
+        "\t\t\tresult.Code, result.SubCode, result.RequestID)",
+        "\t}",
+        "\treturn result.Data, nil",
+        "}"
+      ],
+      "Java": [
+        "// Java 17+，依赖 com.fasterxml.jackson.core:jackson-databind 2.x",
+        "import com.fasterxml.jackson.databind.ObjectMapper;",
+        "import java.net.URI;",
+        "import java.net.http.*;",
+        "import java.security.SecureRandom;",
+        "import java.time.Duration;",
+        "import java.time.Instant;",
+        "import java.util.HexFormat;",
+        "import java.util.Map;",
+        "import javax.crypto.Mac;",
+        "import javax.crypto.spec.SecretKeySpec;",
+        "import static java.nio.charset.StandardCharsets.UTF_8;",
+        "",
+        "public class WechatLogin {",
+        "    private static final ObjectMapper JSON = new ObjectMapper();",
+        "    private static final HttpClient HTTP = HttpClient.newHttpClient();",
+        "    private static final SecureRandom RANDOM = new SecureRandom();",
+        "",
+        "    public static com.fasterxml.jackson.databind.JsonNode code2Session(String appid, String jsCode) throws Exception {",
+        "        String path = \"/api/v1/integration/code2session\";",
+        "        URI url = URI.create(\"{WXCP_API_BASE}\").resolve(path);",
+        "        String key = System.getenv(\"ACCESS_KEY\");",
+        "        String secret = System.getenv(\"ACCESS_SECRET\");",
+        "        String body = JSON.writeValueAsString(Map.of(\"appid\", appid, \"js_code\", jsCode));",
+        "        String ts = Long.toString(Instant.now().getEpochSecond());",
+        "        byte[] bytes = new byte[16];",
+        "        RANDOM.nextBytes(bytes);",
+        "        String nonce = HexFormat.of().formatHex(bytes);",
+        "        String raw = String.join(\"\\n\", \"POST\", path, key, ts, nonce, body);",
+        "        Mac mac = Mac.getInstance(\"HmacSHA256\");",
+        "        mac.init(new SecretKeySpec(secret.getBytes(UTF_8), \"HmacSHA256\"));",
+        "        String signature = HexFormat.of().formatHex(mac.doFinal(raw.getBytes(UTF_8)));",
+        "",
+        "        var req = HttpRequest.newBuilder(url)",
+        "            .timeout(Duration.ofSeconds(15))",
+        "            .header(\"Content-Type\", \"application/json\")",
+        "            .header(\"X-Access-Key\", key)",
+        "            .header(\"X-Timestamp\", ts)",
+        "            .header(\"X-Nonce\", nonce)",
+        "            .header(\"X-Signature\", signature)",
+        "            .POST(HttpRequest.BodyPublishers.ofString(body, UTF_8))",
+        "            .build();",
+        "        var res = HTTP.send(req, HttpResponse.BodyHandlers.ofString(UTF_8));",
+        "        if (res.statusCode() != 200) {",
+        "            throw new IllegalStateException(\"HTTP \" + res.statusCode());",
+        "        }",
+        "        var result = JSON.readTree(res.body());",
+        "        var data = result.path(\"data\");",
+        "        if (result.path(\"code\").asInt() != 200 || data.path(\"openid\").asText(\"\").isEmpty()",
+        "            || data.path(\"session_key\").asText(\"\").isEmpty()) {",
+        "            throw new IllegalStateException(\"code=\" + result.path(\"code\")",
+        "                + \" subCode=\" + result.path(\"subCode\")",
+        "                + \" requestId=\" + result.path(\"requestId\").asText());",
+        "        }",
+        "        return data;",
+        "    }",
+        "}"
+      ],
+      "JSON": [
+        "{",
+        "  \"appid\": \"wx1234567890abcdef\",",
+        "  \"js_code\": \"example-code\"",
+        "}"
+      ]
+    },
+    "responses": [
+      {
+        "label": "200 成功（无 UnionID）",
+        "body": {
+          "code": 200,
+          "data": {
+            "openid": "oExample",
+            "unionid": "",
+            "session_key": "example-session-key"
+          }
+        }
+      },
+      {
+        "label": "200 成功（含 UnionID）",
+        "body": {
+          "code": 200,
+          "data": {
+            "openid": "oExample",
+            "unionid": "uExample",
+            "session_key": "example-session-key"
+          }
+        }
+      },
+      {
+        "label": "400 登录码无效",
+        "body": {
+          "code": 400,
+          "subCode": 40000,
+          "message": "登录码无效或已使用，请重新登录",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "401 验签失败",
+        "body": {
+          "code": 401,
+          "subCode": 40100,
+          "message": "请求签名无效",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "403 未授权",
+        "body": {
+          "code": 403,
+          "subCode": 40300,
+          "message": "请检查小程序的微信授权",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "409 归属变化",
+        "body": {
+          "code": 409,
+          "subCode": 40900,
+          "message": "小程序归属已变化，请重新登录",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "429 微信限频",
+        "body": {
+          "code": 429,
+          "subCode": 42900,
+          "message": "微信登录请求过于频繁，请稍后重试",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "500 校验异常",
+        "body": {
+          "code": 500,
+          "subCode": 50000,
+          "message": "暂时无法校验请求",
+          "requestId": "example-request-id"
+        }
+      },
+      {
+        "label": "502 换码失败",
+        "body": {
+          "code": 502,
+          "subCode": 50200,
+          "message": "微信换码失败，请获取新的登录码后重试",
           "requestId": "example-request-id"
         }
       }

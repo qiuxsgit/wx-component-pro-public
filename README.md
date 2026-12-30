@@ -33,7 +33,7 @@ npm run dev      # http://localhost:4321
 ```bash
 npm run test
 npm run build
-npm run test:dist  # 核对 15 个静态页面及站内链接
+npm run test:dist  # 核对 16 个静态页面及站内链接
 npm run preview
 ```
 
@@ -161,6 +161,8 @@ location /_astro/ {
 完整的 server 块（证书、HTTPS）见工作区 [`docs/deployment.md`](https://gitee.com/qiuxsgit/wx-component-pro-workspace/blob/master/docs/deployment.md) 第 6.1 节。
 
 ## 接口文档
+
+小程序登录换码文档位于 `/docs/api/code2session/`，提供签名验算、六种请求示例和响应示例。换码仅在业务服务端执行。
 
 主导航的「接口文档」进入 `/docs/`，访问密钥、签名与鉴权、获取微信账号令牌分别位于 `/docs/access-keys/`、`/docs/signature/`、`/docs/api/authorizer-access-token/`。
 

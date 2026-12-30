@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
 import TokenExamples from '@/components/TokenExamples.astro'
 import docs from '@/config/docs.json'
 import dataURL from '@/config/docs.json?url'
-import { signingInput, type Section } from '@/scripts/document'
+import { endpointFor, signingInput, type Section } from '@/scripts/document'
 import '@/styles/docs.css'
 
 export function getStaticPaths() {
@@ -14,11 +14,13 @@ export function getStaticPaths() {
 }
 
 const { index } = Astro.props
-const { pages, token } = docs
+const { pages } = docs
 const page = pages[index]
 const sections: Section[] = page.sections
 const api = page.path.startsWith('/docs/api/')
-const tokenPage = pages.find(p => p.path.startsWith('/docs/api/'))!
+const endpoints = pages.filter(p => p.path.startsWith('/docs/api/'))
+const endpoint = endpointFor(docs, page.path)
+const canTest = page.path === '/docs/api/authorizer-access-token/'
 const guides = pages.filter(p => !p.path.startsWith('/docs/api/'))
 const icons = [
   'm13 2-10 12h8l-1 8 11-13h-9z',
@@ -47,10 +49,15 @@ const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
       </div>
       <div class="group">
         <b>微信账号</b>
-        <a class="endpoint-item" href={tokenPage.path} aria-current={api ? 'page' : undefined} data-terms={token.path}>
-          <span class="verb">{token.method}</span>{tokenPage.title}
-        </a>
-        {api && <div class="tree">{sections.map(s => <a href={'#' + s.id}>{s.title}</a>)}</div>}
+        {endpoints.map(p => {
+          const item = endpointFor(docs, p.path)
+          return <>
+            <a class="endpoint-item" href={p.path} aria-current={p === page ? 'page' : undefined} data-terms={item.path + ' ' + p.description}>
+              <span class="verb">{item.method}</span>{p.title}
+            </a>
+            {p === page && <div class="tree">{sections.map(s => <a href={'#' + s.id}>{s.title}</a>)}</div>}
+          </>
+        })}
       </div>
       <p id="nothing" hidden>未找到相关文档</p>
     </nav>
@@ -69,7 +76,7 @@ const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
       </div>
       <div class="heading">
         <h1>{page.title}</h1>
-        {api && <button class="primary" id="try"><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg>在线测试</button>}
+        {canTest && <button class="primary" id="try"><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg>在线测试</button>}
       </div>
       <p class="intro">{page.description}</p>
       <p id="load-error" hidden role="alert">未能加载文档数据。<a href={page.path}>重新加载</a></p>
@@ -81,11 +88,11 @@ const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
       </div>
       {api && <>
         <div class="endpoint">
-          <span class="verb">{token.method}</span><code id="path">{token.path}</code>
+          <span class="verb">{endpoint.method}</span><code id="path">{endpoint.path}</code>
           <button data-copy="path" aria-label="复制接口路径"></button>
         </div>
         <div class="meta">
-          <span><svg viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>{token.auth}</span>
+          <span><svg viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>{endpoint.auth}</span>
           <span>application/json</span><a href="/docs/signature/">签名规则 ↗</a>
         </div>
       </>}
@@ -95,7 +102,7 @@ const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
             <svg viewBox="0 0 24 24"><path d={chain}/></svg>
           </button>
         </h2>
-        {s.id === 'headers' && <p>{token.requestNote}</p>}
+        {s.id === 'headers' && <p>{endpoint.requestNote}</p>}
         {s.text && <p>{s.text}</p>}
         {s.list && <ul>{s.list.map(item => <li>{item}</li>)}</ul>}
         {s.steps?.map((step, i) => <div class="step">
@@ -107,9 +114,9 @@ const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
         </table>}
         {s.id === 'format' && <div class="dark">
           <div class="bar">签名原文<button data-copy="raw" aria-label="复制签名原文"></button></div>
-          <pre id="raw">{signingInput(token)}</pre>
+          <pre id="raw">{signingInput(endpoint)}</pre>
         </div>}
-        {s.id === 'example' && <div class="hint"><code>{token.sample.signature}</code></div>}
+        {s.id === 'example' && <div class="hint"><code>{endpoint.sample.signature}</code></div>}
         {(s.note || s.link) && <div class="hint">{s.note} {s.link && <a href={s.link.href}>{s.link.label} ↗</a>}</div>}
       </section>)}
       <div class="turn">
@@ -117,7 +124,7 @@ const chain = 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3'
         {pages[index+1] && <a href={pages[index+1].path}><small>下一篇 →</small>{pages[index+1].title}</a>}
       </div>
     </article>
-    {api ? <TokenExamples /> : <aside class="toc">
+    {api ? <TokenExamples canTest={canTest} /> : <aside class="toc">
       <b>本页目录</b>
       <div class="tree">{sections.map(s => <a href={'#' + s.id}>{s.title}</a>)}</div>
       <div class="related"><b>相关文档</b>

@@ -158,6 +158,8 @@ The complete server block (certificates, HTTPS) is in section 6.1 of the workspa
 
 ## API documentation
 
+Mini program login code exchange is documented at `/docs/api/code2session/`. It includes a signing test vector and request and response examples for server-side integration.
+
 The `/docs/` section covers access keys, signatures and the token endpoint at `/docs/api/authorizer-access-token/`. Edit [src/config/docs.json](src/config/docs.json) and rebuild to update the reference and examples.
 
 Live tests require HTTPS or localhost and use real WeChat accounts. Use a short-lived test key. The browser signs requests locally and sends neither cookies nor the AccessSecret. Examples, Markdown and live tests use the configured HTTPS integration origin. For cross-origin tests, allow the public site origin, OPTIONS preflight, POST and the signature headers on the API server.

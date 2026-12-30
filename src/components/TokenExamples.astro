@@ -1,8 +1,12 @@
-<aside id="rail" aria-label="接口示例与测试">
-  <div class="switch">
+---
+interface Props { canTest: boolean }
+const { canTest } = Astro.props
+---
+<aside id="rail" aria-label={canTest ? '接口示例与测试' : '接口示例'}>
+  {canTest && <div class="switch">
     <button aria-pressed="true" id="show-samples"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>代码示例</button>
     <button aria-pressed="false" id="show-test"><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg>在线测试</button>
-  </div>
+  </div>}
   <div id="samples">
     <div class="dark">
       <div class="bar">请求示例<select aria-label="示例语言" id="lang"></select><button disabled data-copy="req" aria-label="复制请求示例"></button></div>
@@ -14,7 +18,7 @@
     </div>
     <p>请根据响应中的 code 判断业务结果。<a href="#errors">查看错误码 ↗</a></p>
   </div>
-  <div id="test" hidden>
+  {canTest && <div id="test" hidden>
     <form id="test-form" autocomplete="off">
       <div class="heading"><h3>请求参数</h3><button type="reset">清空</button></div>
       <p id="test-url"></p>
@@ -31,5 +35,5 @@
       <pre id="output"></pre>
       <button id="reveal" hidden>显示令牌</button>
     </div>
-  </div>
+  </div>}
 </aside>

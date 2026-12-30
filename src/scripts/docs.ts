@@ -1,5 +1,5 @@
 import { integrationOrigin } from './site'
-import { markdown, requestExample, type Docs, type Language } from './document'
+import { endpointFor, markdown, requestExample, type Docs, type Language } from './document'
 import { tokenPath, tokenRequest } from './token'
 
 const root = document.querySelector<HTMLElement>('.docs')!
@@ -102,14 +102,15 @@ async function loadDocs() {
   const response = await fetch(root.dataset.url!)
   if (!response.ok) throw new Error()
   const docs: Docs = await response.json()
-  const { examples, responses } = docs.token
+  const endpoint = endpointFor(docs, root.dataset.path!)
+  const { examples, responses } = endpoint
   const lang = document.querySelector<HTMLSelectElement>('#lang')
   const md = el('markdown') as HTMLButtonElement
   if (lang) {
     for (const name of Object.keys(examples)) lang.add(new Option(name, name))
     const showRequest = () => {
       const language = lang.value as Language
-      paint(el('req'), requestExample(docs.token, language, integrationOrigin))
+      paint(el('req'), requestExample(endpoint, language, integrationOrigin))
       root.querySelector<HTMLButtonElement>('[data-copy="req"]')!.disabled = !integrationOrigin && language !== 'JSON'
       md.title = '复制 AI 接入说明，包含 ' + lang.value + ' 示例'
     }
