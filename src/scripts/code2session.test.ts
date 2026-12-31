@@ -49,6 +49,8 @@ it.each(Object.keys(docs.token.examples) as Language[])('换码 %s 示例与 Mar
 
 it('复制访问密钥指南时按业务操作验收，区分用途开关与独立授权', () => {
   const text = markdown(docs, '/docs/access-keys/', undefined, origin)
+  expect(text).toMatch(/「绑定策略」.*移除/)
+  expect(text).not.toContain('仅追加新策略')
   const acceptance = text.split('## 验收')[1]
   expect(acceptance).toMatch(/换码.*openid.*session_key/)
   expect(acceptance).toMatch(/跳转.*目标小程序/)
